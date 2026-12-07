@@ -13,13 +13,6 @@ export type ResourceCategory =
   | 'trauma_bays'
   | 'staff';
 
-export type NavSectionId =
-  | 'dashboard'
-  | 'intake'
-  | 'queue'
-  | 'resources'
-  | 'alerts';
-
 export interface VitalSigns {
   hr: number;
   bpSystolic: number;

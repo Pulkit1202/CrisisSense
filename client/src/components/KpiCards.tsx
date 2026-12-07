@@ -10,6 +10,7 @@ export function KpiCards({ patients, resources }: KpiCardsProps) {
   const totalPatients = patients.length;
   const criticalCases = patients.filter((p) => p.esiLevel <= 2).length;
   const waitingPatients = patients.filter((p) => p.status !== 'In Treatment').length;
+  const inTreatmentCount = patients.filter((p) => p.status === 'In Treatment').length;
 
   const bedResources = resources.filter(
     (r) => r.category === 'ed_beds' || r.category === 'icu_beds' || r.category === 'trauma_bays'
@@ -21,54 +22,53 @@ export function KpiCards({ patients, resources }: KpiCardsProps) {
     {
       label: 'Total Patients',
       value: totalPatients,
-      sublabel: `${patients.filter((p) => p.status === 'In Treatment').length} currently in treatment`,
+      sublabel: `${inTreatmentCount} in treatment`,
       icon: Users,
-      accent: 'text-cyan-300 border-cyan-500/30 bg-cyan-500/10'
+      iconColor: 'text-cyan-400'
     },
     {
       label: 'Critical Cases',
       value: criticalCases,
-      sublabel: 'ESI 1 & ESI 2 priority tier',
+      sublabel: 'ESI 1 & 2 priority',
       icon: ShieldAlert,
-      accent: 'text-red-300 border-red-500/35 bg-red-500/10'
+      iconColor: 'text-rose-400'
     },
     {
       label: 'Waiting Patients',
       value: waitingPatients,
-      sublabel: 'Awaiting bay or initial clinician',
+      sublabel: 'Awaiting bay or review',
       icon: Clock,
-      accent: 'text-amber-300 border-amber-500/35 bg-amber-500/10'
+      iconColor: 'text-amber-400'
     },
     {
       label: 'Available Beds',
       value: availableBeds,
-      sublabel: `Of ${totalBeds} ED, ICU & Trauma beds`,
+      sublabel: `Of ${totalBeds} ED, ICU & Trauma`,
       icon: BedDouble,
-      accent: 'text-emerald-300 border-emerald-500/30 bg-emerald-500/10'
+      iconColor: 'text-emerald-400'
     }
   ];
 
   return (
-    <section aria-label="Key Performance Indicators" className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+    <section
+      aria-label="Key Performance Indicators"
+      className="grid grid-cols-2 xl:grid-cols-4 gap-3.5"
+    >
       {cards.map((card) => {
         const Icon = card.icon;
         return (
           <article
             key={card.label}
-            className="rounded-lg border border-slate-800 bg-slate-900 p-4 flex items-start justify-between gap-3"
+            className="rounded-xl border border-slate-800/80 bg-[#0f1623] px-4 py-3.5 flex items-center justify-between gap-3"
           >
             <div>
-              <p className="text-xs font-medium uppercase tracking-wider text-slate-400">
-                {card.label}
-              </p>
-              <p className="mt-2 text-3xl font-bold tracking-tight text-white tabular-nums">
+              <p className="text-xs font-medium text-slate-400">{card.label}</p>
+              <p className="mt-1 text-2xl sm:text-3xl font-bold tracking-tight text-white tabular-nums font-mono">
                 {card.value}
               </p>
-              <p className="mt-1 text-xs text-slate-400">{card.sublabel}</p>
+              <p className="mt-0.5 text-[11px] text-slate-500">{card.sublabel}</p>
             </div>
-            <div className={`rounded-md border p-2 ${card.accent}`}>
-              <Icon className="h-4 w-4" />
-            </div>
+            <Icon className={`h-5 w-5 shrink-0 ${card.iconColor}`} />
           </article>
         );
       })}

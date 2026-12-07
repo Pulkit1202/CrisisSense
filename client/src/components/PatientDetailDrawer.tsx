@@ -92,7 +92,7 @@ export function PatientDetailDrawer({
       setOverrideReason('');
       setFeedback({
         type: 'ok',
-        text: 'Clinician triage decision logged and synced across command center.'
+        text: 'Clinician triage decision logged and synchronised.'
       });
     } catch (err) {
       setFeedback({
@@ -138,24 +138,24 @@ export function PatientDetailDrawer({
       aria-label={`Patient Details for ${patient.mrn}`}
     >
       <div
-        className="fixed inset-0 bg-slate-950/75"
+        className="fixed inset-0 bg-slate-950/75 backdrop-blur-sm"
         onClick={onClose}
         aria-hidden="true"
       />
 
-      <div className="relative z-10 w-full max-w-xl bg-slate-900 border-l border-slate-800 h-full overflow-y-auto p-5 space-y-5">
+      <div className="relative z-10 w-full max-w-xl bg-[#0f1623] border-l border-slate-800 h-full overflow-y-auto p-6 space-y-5">
         <div className="flex items-start justify-between gap-3 border-b border-slate-800 pb-4">
           <div>
             <div className="flex flex-wrap items-center gap-2">
               <span
-                className={`inline-flex items-center rounded border px-2 py-0.5 text-xs font-semibold ${esi.badgeClass}`}
+                className={`inline-flex items-center rounded-md border px-2 py-0.5 text-xs font-semibold ${esi.badgeClass}`}
               >
                 {esi.label}
               </span>
               <span className="text-xs font-mono text-slate-400">{patient.mrn}</span>
             </div>
             <h2 className="mt-1.5 text-lg font-bold text-white">{patient.name}</h2>
-            <p className="text-xs text-slate-400">
+            <p className="text-xs text-slate-400 mt-0.5">
               {patient.age}y {patient.sex} · {patient.arrivalMode} · Wait {patient.waitMinutes}m ·{' '}
               {patient.assignedLocation
                 ? `${patient.status} (${patient.assignedLocation})`
@@ -166,81 +166,71 @@ export function PatientDetailDrawer({
           <button
             type="button"
             onClick={onClose}
-            className="rounded-md border border-slate-700 bg-slate-800 p-1.5 text-slate-300 hover:text-white"
+            className="rounded-lg border border-slate-800 bg-slate-900 p-1.5 text-slate-400 hover:text-white"
             aria-label="Close patient detail drawer"
           >
             <X className="h-4 w-4" />
           </button>
         </div>
 
-        <div className="rounded-md border border-amber-500/30 bg-amber-500/10 px-3 py-2 text-xs text-amber-200 flex items-center gap-2">
+        <div className="rounded-lg border border-amber-500/25 bg-amber-500/10 px-3 py-2 text-xs text-amber-200 flex items-center gap-2">
           <ShieldAlert className="h-4 w-4 text-amber-400 shrink-0" />
-          <span>Simulated Triage Data — Not for Clinical Use. Human sign-off governs all decisions.</span>
+          <span>Simulated Triage Data — Not for Clinical Use. Clinician sign-off required.</span>
+        </div>
+
+        <div className="grid grid-cols-3 sm:grid-cols-6 gap-2 rounded-xl border border-slate-800/80 bg-slate-950/70 p-3 text-xs font-mono">
+          <div>
+            <span className="block text-[10px] text-slate-500">HR</span>
+            <span className="text-slate-100">{patient.vitals.hr}</span>
+          </div>
+          <div>
+            <span className="block text-[10px] text-slate-500">BP</span>
+            <span className="text-slate-100">
+              {patient.vitals.bpSystolic}/{patient.vitals.bpDiastolic}
+            </span>
+          </div>
+          <div>
+            <span className="block text-[10px] text-slate-500">SpO2</span>
+            <span className="text-slate-100">{patient.vitals.spo2}%</span>
+          </div>
+          <div>
+            <span className="block text-[10px] text-slate-500">RR</span>
+            <span className="text-slate-100">{patient.vitals.respRate}</span>
+          </div>
+          <div>
+            <span className="block text-[10px] text-slate-500">TEMP</span>
+            <span className="text-slate-100">{patient.vitals.tempC.toFixed(1)}C</span>
+          </div>
+          <div>
+            <span className="block text-[10px] text-slate-500">INDEX</span>
+            <span className="text-cyan-300 font-semibold">{patient.priorityScore}</span>
+          </div>
         </div>
 
         <div className="space-y-2">
-          <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-400">
-            Chief Complaint &amp; Illustrative Rationale
-          </h3>
-          <p className="text-sm text-white rounded-md border border-slate-800 bg-slate-950 p-3">
-            {patient.chiefComplaint}
-          </p>
-          <p className="text-xs text-slate-300 rounded-md border border-slate-800 bg-slate-950/70 p-3">
-            {patient.priorityRationale} (Priority Index: {patient.priorityScore}/100)
+          <p className="text-sm font-medium text-white">{patient.chiefComplaint}</p>
+          <p className="text-xs text-slate-400 leading-relaxed">
+            {patient.priorityRationale}
           </p>
           {patient.overrideReason && (
-            <p className="text-xs text-amber-200 rounded-md border border-amber-500/35 bg-amber-950/30 p-3">
-              <strong>Last Override Reason:</strong> {patient.overrideReason}
+            <p className="text-xs text-amber-200 rounded-lg border border-amber-500/30 bg-amber-950/25 px-3 py-2">
+              <strong>Override Logged:</strong> {patient.overrideReason}
             </p>
           )}
         </div>
 
-        <div>
-          <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2">
-            Recorded Vital Signs
-          </h3>
-          <div className="grid grid-cols-3 gap-2 rounded-md border border-slate-800 bg-slate-950 p-3 text-xs font-mono">
-            <div>
-              <span className="block text-[10px] text-slate-500">HR</span>
-              <span className="text-slate-100">{patient.vitals.hr} bpm</span>
-            </div>
-            <div>
-              <span className="block text-[10px] text-slate-500">BP</span>
-              <span className="text-slate-100">
-                {patient.vitals.bpSystolic}/{patient.vitals.bpDiastolic}
-              </span>
-            </div>
-            <div>
-              <span className="block text-[10px] text-slate-500">SpO2</span>
-              <span className="text-slate-100">{patient.vitals.spo2}%</span>
-            </div>
-            <div>
-              <span className="block text-[10px] text-slate-500">RR</span>
-              <span className="text-slate-100">{patient.vitals.respRate}/min</span>
-            </div>
-            <div>
-              <span className="block text-[10px] text-slate-500">TEMP</span>
-              <span className="text-slate-100">{patient.vitals.tempC.toFixed(1)} C</span>
-            </div>
-            <div>
-              <span className="block text-[10px] text-slate-500">STATUS</span>
-              <span className="text-slate-100">{patient.status}</span>
-            </div>
-          </div>
-        </div>
-
-        <section className="rounded-lg border border-cyan-500/30 bg-slate-950/75 p-4 space-y-3">
+        <section className="rounded-xl border border-cyan-500/25 bg-slate-950/60 p-4 space-y-3">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex items-center gap-2 text-xs font-semibold text-cyan-300">
               <Bot className="h-4 w-4" />
-              <span>AI Triage Copilot (Advisory — Non-Diagnostic)</span>
+              <span>Advisory AI Triage Copilot (Non-Diagnostic)</span>
             </div>
 
             <button
               type="button"
               disabled={loadingCopilot}
               onClick={() => void handleRequestCopilot()}
-              className="rounded-md border border-cyan-500/40 bg-cyan-500/15 px-3 py-1.5 text-xs font-semibold text-cyan-200 hover:bg-cyan-500/25 disabled:opacity-50"
+              className="rounded-lg border border-cyan-500/40 bg-cyan-500/15 px-3 py-1.5 text-xs font-semibold text-cyan-200 hover:bg-cyan-500/25 disabled:opacity-50"
             >
               {loadingCopilot
                 ? 'Analyzing...'
@@ -251,28 +241,22 @@ export function PatientDetailDrawer({
           </div>
 
           {copilotError && (
-            <div className="rounded border border-red-500/40 bg-red-950/40 px-3 py-2 text-xs text-red-200">
+            <div className="rounded-lg border border-rose-500/35 bg-rose-950/35 px-3 py-2 text-xs text-rose-200">
               {copilotError}
             </div>
           )}
 
           {!copilotGuidance ? (
             <p className="text-xs text-slate-400">
-              Request a backend-generated summary, red-flag screen, and prioritisation explanation (falls back deterministically when no LLM key is configured).
+              Generate a concise handoff summary, potential red-flag screen, and prioritisation rationale. Uses deterministic rule fallback if no LLM key is set.
             </p>
           ) : (
-            <div className="space-y-3 text-xs">
-              <div className="flex flex-wrap items-center gap-2">
-                <span
-                  className={`rounded border px-2 py-0.5 text-[10px] font-semibold uppercase ${
-                    copilotGuidance.mode === 'llm-assisted'
-                      ? 'border-cyan-500/40 bg-cyan-500/15 text-cyan-200'
-                      : 'border-slate-700 bg-slate-900 text-slate-300'
-                  }`}
-                >
+            <div className="space-y-2.5 text-xs">
+              <div className="flex flex-wrap items-center gap-1.5">
+                <span className="rounded border border-slate-700 bg-slate-900 px-2 py-0.5 text-[10px] font-semibold uppercase text-slate-300">
                   {copilotGuidance.mode === 'llm-assisted'
-                    ? `LLM-Assisted (${copilotGuidance.providerLabel})`
-                    : 'Deterministic Fallback'}
+                    ? `LLM (${copilotGuidance.providerLabel})`
+                    : 'Rule Fallback'}
                 </span>
                 <span
                   className={`rounded border px-2 py-0.5 text-[10px] font-semibold ${
@@ -282,8 +266,8 @@ export function PatientDetailDrawer({
                   Advisory {ESI_META[copilotGuidance.advisoryEsiSuggestion].shortLabel}
                 </span>
                 {copilotGuidance.safetyFloorPreserved && (
-                  <span className="rounded border border-amber-500/40 bg-amber-500/15 px-2 py-0.5 text-[10px] font-semibold text-amber-200">
-                    Rule Safety Floor Preserved
+                  <span className="rounded border border-amber-500/35 bg-amber-500/15 px-2 py-0.5 text-[10px] font-semibold text-amber-200">
+                    Safety Floor Preserved
                   </span>
                 )}
               </div>
@@ -291,9 +275,9 @@ export function PatientDetailDrawer({
               <p className="text-slate-200 leading-relaxed">{copilotGuidance.summary}</p>
 
               <div className="space-y-1">
-                <p className="font-semibold text-red-300 flex items-center gap-1.5">
+                <p className="font-semibold text-rose-300 flex items-center gap-1.5">
                   <AlertTriangle className="h-3.5 w-3.5" />
-                  <span>Potential Red Flags to Screen</span>
+                  <span>Red Flags to Screen</span>
                 </p>
                 <ul className="list-disc pl-5 space-y-0.5 text-slate-300">
                   {copilotGuidance.redFlags.map((flag, idx) => (
@@ -303,7 +287,7 @@ export function PatientDetailDrawer({
               </div>
 
               <div className="space-y-1">
-                <p className="font-semibold text-emerald-300">Advisory Recommendations</p>
+                <p className="font-semibold text-emerald-300">Advisory Steps</p>
                 <ul className="list-disc pl-5 space-y-0.5 text-slate-300">
                   {copilotGuidance.advisoryRecommendations.map((rec, idx) => (
                     <li key={idx}>{rec}</li>
@@ -311,16 +295,12 @@ export function PatientDetailDrawer({
                 </ul>
               </div>
 
-              <p className="text-slate-300 rounded border border-slate-800 bg-slate-900/70 p-2.5">
-                <strong>Prioritisation Rationale:</strong>{' '}
+              <p className="text-slate-400 leading-relaxed">
+                <strong className="text-slate-300">Prioritisation:</strong>{' '}
                 {copilotGuidance.prioritisationExplanation}
               </p>
 
-              {copilotGuidance.fallbackReason && (
-                <p className="text-[11px] text-slate-400">{copilotGuidance.fallbackReason}</p>
-              )}
-
-              <p className="text-[11px] text-amber-300/90">{copilotGuidance.disclaimer}</p>
+              <p className="text-[11px] text-amber-300/80">{copilotGuidance.disclaimer}</p>
             </div>
           )}
         </section>
@@ -328,10 +308,10 @@ export function PatientDetailDrawer({
         {feedback && (
           <div
             role="status"
-            className={`rounded-md border px-3 py-2 text-xs ${
+            className={`rounded-lg border px-3 py-2 text-xs ${
               feedback.type === 'ok'
-                ? 'border-emerald-500/40 bg-emerald-950/40 text-emerald-200'
-                : 'border-red-500/40 bg-red-950/40 text-red-200'
+                ? 'border-emerald-500/35 bg-emerald-950/35 text-emerald-200'
+                : 'border-rose-500/35 bg-rose-950/35 text-rose-200'
             }`}
           >
             {feedback.text}
@@ -340,120 +320,106 @@ export function PatientDetailDrawer({
 
         <form
           onSubmit={handleAssignSubmit}
-          className="rounded-lg border border-slate-800 bg-slate-950/60 p-4 space-y-3"
+          className="rounded-xl border border-slate-800/80 bg-slate-950/50 p-4 space-y-3"
         >
           <div className="flex items-center gap-2 text-xs font-semibold text-cyan-300">
             <BedDouble className="h-4 w-4" />
-            <span>Assign Bed / Trauma Bay / Resource</span>
+            <span>Assign Bed / Bay</span>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <label className="block text-xs">
-              <span className="text-slate-300">Resource Pool *</span>
-              <select
-                value={selectedResourceId}
-                onChange={(e) => setSelectedResourceId(e.target.value)}
-                className="mt-1 w-full rounded-md border border-slate-700 bg-slate-900 px-2.5 py-2 text-xs text-white focus:border-cyan-500 focus:outline-none"
-              >
-                {assignableResources.map((r) => (
-                  <option key={r.id} value={r.id} disabled={r.available <= 0}>
-                    {r.label} ({r.available}/{r.total} free)
-                  </option>
-                ))}
-              </select>
-            </label>
+            <select
+              value={selectedResourceId}
+              onChange={(e) => setSelectedResourceId(e.target.value)}
+              aria-label="Resource Pool"
+              className="rounded-lg border border-slate-800 bg-slate-900 px-2.5 py-2 text-xs text-white focus:border-cyan-500 focus:outline-none"
+            >
+              {assignableResources.map((r) => (
+                <option key={r.id} value={r.id} disabled={r.available <= 0}>
+                  {r.label} ({r.available}/{r.total} free)
+                </option>
+              ))}
+            </select>
 
-            <label className="block text-xs">
-              <span className="text-slate-300">Bay / Room Label (Optional)</span>
-              <input
-                type="text"
-                maxLength={80}
-                value={locationLabel}
-                onChange={(e) => setLocationLabel(e.target.value)}
-                placeholder="e.g. Trauma Bay 2"
-                className="mt-1 w-full rounded-md border border-slate-700 bg-slate-900 px-2.5 py-2 text-xs text-white placeholder-slate-500 focus:border-cyan-500 focus:outline-none"
-              />
-            </label>
+            <input
+              type="text"
+              maxLength={80}
+              value={locationLabel}
+              onChange={(e) => setLocationLabel(e.target.value)}
+              placeholder="Optional bay label (e.g. Bay 2)"
+              className="rounded-lg border border-slate-800 bg-slate-900 px-2.5 py-2 text-xs text-white placeholder-slate-500 focus:border-cyan-500 focus:outline-none"
+            />
           </div>
 
           <button
             type="submit"
             disabled={assigningBed || !selectedResourceId}
-            className="rounded-md border border-cyan-500/40 bg-cyan-500/15 px-3.5 py-2 text-xs font-semibold text-cyan-200 hover:bg-cyan-500/25 disabled:opacity-50"
+            className="rounded-lg border border-cyan-500/40 bg-cyan-500/15 px-3.5 py-2 text-xs font-semibold text-cyan-200 hover:bg-cyan-500/25 disabled:opacity-50"
           >
-            {assigningBed ? 'Assigning...' : 'Assign Selected Resource'}
+            {assigningBed ? 'Assigning...' : 'Assign Resource'}
           </button>
         </form>
 
         <form
           onSubmit={handleOverrideSubmit}
-          className="rounded-lg border border-slate-800 bg-slate-950/60 p-4 space-y-3"
+          className="rounded-xl border border-slate-800/80 bg-slate-950/50 p-4 space-y-3"
         >
           <div className="flex items-center gap-2 text-xs font-semibold text-emerald-300">
             <ShieldCheck className="h-4 w-4" />
-            <span>Clinician-Authorised Priority / Status Override</span>
+            <span>Human-Authorised Priority Override</span>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-            <label className="block text-xs">
-              <span className="text-slate-300">Authorised ESI</span>
-              <select
-                value={esiLevel}
-                onChange={(e) => setEsiLevel(Number(e.target.value) as EsiLevel)}
-                className="mt-1 w-full rounded-md border border-slate-700 bg-slate-900 px-2.5 py-2 text-xs text-white focus:border-cyan-500 focus:outline-none"
-              >
-                <option value={1}>ESI 1 — Resuscitation</option>
-                <option value={2}>ESI 2 — Emergent</option>
-                <option value={3}>ESI 3 — Urgent</option>
-                <option value={4}>ESI 4 — Less Urgent</option>
-                <option value={5}>ESI 5 — Non-Urgent</option>
-              </select>
-            </label>
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+            <select
+              value={esiLevel}
+              onChange={(e) => setEsiLevel(Number(e.target.value) as EsiLevel)}
+              aria-label="Authorised ESI Level"
+              className="rounded-lg border border-slate-800 bg-slate-900 px-2.5 py-2 text-xs text-white focus:border-cyan-500 focus:outline-none"
+            >
+              <option value={1}>ESI 1 — Resuscitation</option>
+              <option value={2}>ESI 2 — Emergent</option>
+              <option value={3}>ESI 3 — Urgent</option>
+              <option value={4}>ESI 4 — Less Urgent</option>
+              <option value={5}>ESI 5 — Non-Urgent</option>
+            </select>
 
-            <label className="block text-xs">
-              <span className="text-slate-300">Care Status</span>
-              <select
-                value={status}
-                onChange={(e) => setStatus(e.target.value as PatientStatus)}
-                className="mt-1 w-full rounded-md border border-slate-700 bg-slate-900 px-2.5 py-2 text-xs text-white focus:border-cyan-500 focus:outline-none"
-              >
-                <option value="Waiting">Waiting</option>
-                <option value="Pending Bed">Pending Bed</option>
-                <option value="In Treatment">In Treatment</option>
-                <option value="Discharged">Discharged</option>
-              </select>
-            </label>
+            <select
+              value={status}
+              onChange={(e) => setStatus(e.target.value as PatientStatus)}
+              aria-label="Care Status"
+              className="rounded-lg border border-slate-800 bg-slate-900 px-2.5 py-2 text-xs text-white focus:border-cyan-500 focus:outline-none"
+            >
+              <option value="Waiting">Waiting</option>
+              <option value="Pending Bed">Pending Bed</option>
+              <option value="In Treatment">In Treatment</option>
+              <option value="Discharged">Discharged</option>
+            </select>
 
-            <label className="block text-xs">
-              <span className="text-slate-300">Authorising Clinician</span>
-              <input
-                type="text"
-                value={actor}
-                onChange={(e) => setActor(e.target.value)}
-                maxLength={80}
-                className="mt-1 w-full rounded-md border border-slate-700 bg-slate-900 px-2.5 py-2 text-xs text-white focus:border-cyan-500 focus:outline-none"
-              />
-            </label>
-          </div>
-
-          <label className="block text-xs">
-            <span className="text-slate-300">Logged Override Reason * (Required)</span>
             <input
               type="text"
-              required
-              minLength={3}
-              maxLength={300}
-              value={overrideReason}
-              onChange={(e) => setOverrideReason(e.target.value)}
-              placeholder="Document clinical justification for priority or status change"
-              className="mt-1 w-full rounded-md border border-slate-700 bg-slate-900 px-3 py-2 text-xs text-white placeholder-slate-500 focus:border-cyan-500 focus:outline-none"
+              value={actor}
+              onChange={(e) => setActor(e.target.value)}
+              maxLength={80}
+              aria-label="Authorising Clinician"
+              className="rounded-lg border border-slate-800 bg-slate-900 px-2.5 py-2 text-xs text-white focus:border-cyan-500 focus:outline-none"
             />
-          </label>
+          </div>
+
+          <input
+            type="text"
+            required
+            minLength={3}
+            maxLength={300}
+            value={overrideReason}
+            onChange={(e) => setOverrideReason(e.target.value)}
+            placeholder="Required clinical reason for priority or status change"
+            className="w-full rounded-lg border border-slate-800 bg-slate-900 px-3 py-2 text-xs text-white placeholder-slate-500 focus:border-cyan-500 focus:outline-none"
+          />
 
           <button
             type="submit"
             disabled={savingTriage}
-            className="rounded-md border border-emerald-500/40 bg-emerald-500/15 px-3.5 py-2 text-xs font-semibold text-emerald-200 hover:bg-emerald-500/25 disabled:opacity-50"
+            className="rounded-lg border border-emerald-500/40 bg-emerald-500/15 px-3.5 py-2 text-xs font-semibold text-emerald-200 hover:bg-emerald-500/25 disabled:opacity-50"
           >
             {savingTriage ? 'Saving...' : 'Save Authorised Override'}
           </button>
