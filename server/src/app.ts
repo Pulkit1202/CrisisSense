@@ -1,9 +1,40 @@
+import type { DatabaseSync } from 'node:sqlite';
 import cors from 'cors';
-import express, { type Express } from 'express';
+import express, { type Express, type NextFunction, type Request, type Response } from 'express';
 import { type EnvConfig, loadEnv } from './config/env.js';
+import { openDatabase } from './db/connection.js';
+import { initializeSchema } from './db/schema.js';
+import { seedDatabase } from './db/seed.js';
+import { createAlertsRouter } from './routes/alerts.js';
+import { createDashboardRouter } from './routes/dashboard.js';
+import { createEventsRouter } from './routes/events.js';
+import { createPatientsRouter } from './routes/patients.js';
+import { createResourcesRouter } from './routes/resources.js';
+import { ValidationError } from './routes/validation.js';
+import { ConflictError, NotFoundError } from './services/commandService.js';
+import { SseHub } from './services/sseHub.js';
 
-export function createApp(config: EnvConfig = loadEnv()): Express {
+export interface CreateAppOptions {
+  db?: DatabaseSync;
+  sseHub?: SseHub;
+  skipSeed?: boolean;
+}
+
+export function createApp(
+  config: EnvConfig = loadEnv(),
+  options: CreateAppOptions = {}
+): Express {
   const app = express();
+  const db = options.db ?? openDatabase(config.DB_PATH);
+  const sseHub = options.sseHub ?? new SseHub();
+
+  initializeSchema(db);
+  if (!options.skipSeed) {
+    seedDatabase(db);
+  }
+
+  app.locals.db = db;
+  app.locals.sseHub = sseHub;
 
   app.use(
     cors({
@@ -14,13 +45,43 @@ export function createApp(config: EnvConfig = loadEnv()): Express {
   app.use(express.json({ limit: '256kb' }));
 
   app.get('/api/health', (_req, res) => {
+    const ping = db.prepare('SELECT 1 AS ok').get() as { ok: number };
     res.json({
       status: 'ok',
       service: 'crisissense-api',
-      phase: 1,
-      disclaimer: 'Synthetic data only. Advisory decision support; not clinically validated.',
+      phase: 3,
+      db: ping.ok === 1 ? 'connected' : 'unavailable',
+      sseClients: sseHub.clientCount(),
+      disclaimer: 'Simulated Triage Data — Not for Clinical Use. Advisory decision support only.',
       timestamp: new Date().toISOString()
     });
+  });
+
+  app.use('/api/patients', createPatientsRouter(db, sseHub));
+  app.use('/api/resources', createResourcesRouter(db, sseHub));
+  app.use('/api/alerts', createAlertsRouter(db, sseHub));
+  app.use('/api/events', createEventsRouter(sseHub));
+  app.use('/api', createDashboardRouter(db, sseHub));
+
+  app.use((_req, res) => {
+    res.status(404).json({ error: 'Endpoint not found.' });
+  });
+
+  app.use((err: unknown, _req: Request, res: Response, _next: NextFunction) => {
+    if (err instanceof ValidationError) {
+      res.status(400).json({ error: err.message, issues: err.issues });
+      return;
+    }
+    if (err instanceof NotFoundError) {
+      res.status(404).json({ error: err.message });
+      return;
+    }
+    if (err instanceof ConflictError) {
+      res.status(409).json({ error: err.message });
+      return;
+    }
+    console.error('[CrisisSense API Error]', err);
+    res.status(500).json({ error: 'Internal server error.' });
   });
 
   return app;
