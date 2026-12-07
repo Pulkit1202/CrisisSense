@@ -1,5 +1,5 @@
 import { Router } from 'express';
-import type { DatabaseSync } from 'node:sqlite';
+import type { DatabaseLike } from '../db/types.js';
 import { z } from 'zod';
 import {
   getDashboardSummary,
@@ -14,7 +14,7 @@ const activityQuerySchema = z.object({
   limit: z.coerce.number().int().min(1).max(100).default(25)
 });
 
-export function createDashboardRouter(db: DatabaseSync, sseHub: SseHub): Router {
+export function createDashboardRouter(db: DatabaseLike, sseHub: SseHub): Router {
   const router = Router();
 
   router.get('/dashboard/summary', (_req, res) => {

@@ -1,5 +1,5 @@
 import { Router } from 'express';
-import type { DatabaseSync } from 'node:sqlite';
+import type { DatabaseLike } from '../db/types.js';
 import { z } from 'zod';
 import type { EnvConfig } from '../config/env.js';
 import { type FetchLike, generateCopilotGuidance } from '../services/aiCopilot.js';
@@ -51,7 +51,7 @@ const assignResourceSchema = z.object({
 });
 
 export function createPatientsRouter(
-  db: DatabaseSync,
+  db: DatabaseLike,
   sseHub: SseHub,
   config: EnvConfig,
   fetchFn?: FetchLike

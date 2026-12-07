@@ -1,13 +1,13 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import type { DatabaseSync } from 'node:sqlite';
 import { fileURLToPath } from 'node:url';
 import cors from 'cors';
 import express, { type Express, type NextFunction, type Request, type Response } from 'express';
-import { type EnvConfig, loadEnv } from './config/env.js';
+import { type EnvConfig, isServerlessRuntime, loadEnv } from './config/env.js';
 import { openDatabase } from './db/connection.js';
 import { initializeSchema } from './db/schema.js';
 import { seedDatabase } from './db/seed.js';
+import type { DatabaseLike } from './db/types.js';
 import { createAlertsRouter } from './routes/alerts.js';
 import { createDashboardRouter } from './routes/dashboard.js';
 import { createEventsRouter } from './routes/events.js';
@@ -19,7 +19,7 @@ import { ConflictError, NotFoundError } from './services/commandService.js';
 import { SseHub } from './services/sseHub.js';
 
 export interface CreateAppOptions {
-  db?: DatabaseSync;
+  db?: DatabaseLike;
   sseHub?: SseHub;
   skipSeed?: boolean;
   fetchFn?: FetchLike;
@@ -74,7 +74,13 @@ export function createApp(
   app.use('/api/events', createEventsRouter(sseHub));
   app.use('/api', createDashboardRouter(db, sseHub));
 
-  if (process.env.NODE_ENV === 'production') {
+  if (
+    process.env.NODE_ENV === 'production' &&
+    !isServerlessRuntime() &&
+    typeof import.meta !== 'undefined' &&
+    typeof import.meta.url === 'string' &&
+    import.meta.url.length > 0
+  ) {
     const clientDistDir = path.resolve(
       path.dirname(fileURLToPath(import.meta.url)),
       '../../client/dist'

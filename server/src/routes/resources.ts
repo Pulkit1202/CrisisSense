@@ -1,5 +1,5 @@
 import { Router } from 'express';
-import type { DatabaseSync } from 'node:sqlite';
+import type { DatabaseLike } from '../db/types.js';
 import { z } from 'zod';
 import { listResources, updateResourceAvailability } from '../services/commandService.js';
 import type { SseHub } from '../services/sseHub.js';
@@ -10,7 +10,7 @@ const updateResourceSchema = z.object({
   detail: z.string().trim().min(2).max(160).optional()
 });
 
-export function createResourcesRouter(db: DatabaseSync, sseHub: SseHub): Router {
+export function createResourcesRouter(db: DatabaseLike, sseHub: SseHub): Router {
   const router = Router();
 
   router.get('/', (_req, res) => {

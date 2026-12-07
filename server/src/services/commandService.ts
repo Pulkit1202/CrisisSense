@@ -1,5 +1,5 @@
 import { randomInt, randomUUID } from 'node:crypto';
-import type { DatabaseSync } from 'node:sqlite';
+import type { DatabaseLike } from '../db/types.js';
 import { seedDatabase } from '../db/seed.js';
 import type {
   ActivityCategory,
@@ -159,7 +159,7 @@ function mapActivityRow(row: ActivityRow): ActivityLogEntry {
   };
 }
 
-function generateSyntheticMrn(db: DatabaseSync): string {
+function generateSyntheticMrn(db: DatabaseLike): string {
   const checkStmt = db.prepare('SELECT 1 FROM patients WHERE mrn = ?');
   for (let attempt = 0; attempt < 15; attempt++) {
     const candidate = `SIM-${randomInt(5000, 9999)}`;
@@ -171,7 +171,7 @@ function generateSyntheticMrn(db: DatabaseSync): string {
 }
 
 function insertActivity(
-  db: DatabaseSync,
+  db: DatabaseLike,
   actor: string,
   action: string,
   category: ActivityCategory
@@ -189,7 +189,7 @@ function insertActivity(
   return { id, timestamp, actor, action, category, createdAt };
 }
 
-export function listPatients(db: DatabaseSync, esiFilter?: EsiLevel): TriagePatient[] {
+export function listPatients(db: DatabaseLike, esiFilter?: EsiLevel): TriagePatient[] {
   const baseQuery = `
     SELECT
       p.id, p.mrn, p.name, p.age, p.sex, p.arrival_mode, p.chief_complaint,
@@ -218,7 +218,7 @@ export function listPatients(db: DatabaseSync, esiFilter?: EsiLevel): TriagePati
   return rows.map(mapPatientRow);
 }
 
-export function getPatientById(db: DatabaseSync, patientId: string): TriagePatient {
+export function getPatientById(db: DatabaseLike, patientId: string): TriagePatient {
   const row = db
     .prepare(
       `SELECT
@@ -248,7 +248,7 @@ export interface RegisterPatientInput {
 }
 
 export function registerPatient(
-  db: DatabaseSync,
+  db: DatabaseLike,
   sseHub: SseHub,
   input: RegisterPatientInput
 ): { patient: TriagePatient; createdAlert: EmergencyAlert | null } {
@@ -375,7 +375,7 @@ export interface OverrideTriageInput {
 }
 
 export function overrideTriage(
-  db: DatabaseSync,
+  db: DatabaseLike,
   sseHub: SseHub,
   patientId: string,
   input: OverrideTriageInput
@@ -423,7 +423,7 @@ export function overrideTriage(
 }
 
 export function assignResourceToPatient(
-  db: DatabaseSync,
+  db: DatabaseLike,
   sseHub: SseHub,
   patientId: string,
   resourceId: string,
@@ -488,14 +488,14 @@ export function assignResourceToPatient(
   return { patient, resource };
 }
 
-export function listResources(db: DatabaseSync): HospitalResource[] {
+export function listResources(db: DatabaseLike): HospitalResource[] {
   const rows = db
     .prepare('SELECT * FROM hospital_resources ORDER BY rowid ASC')
     .all() as unknown as ResourceRow[];
   return rows.map(mapResourceRow);
 }
 
-export function getResourceById(db: DatabaseSync, resourceId: string): HospitalResource {
+export function getResourceById(db: DatabaseLike, resourceId: string): HospitalResource {
   const row = db
     .prepare('SELECT * FROM hospital_resources WHERE id = ?')
     .get(resourceId) as unknown as ResourceRow | undefined;
@@ -506,7 +506,7 @@ export function getResourceById(db: DatabaseSync, resourceId: string): HospitalR
 }
 
 export function updateResourceAvailability(
-  db: DatabaseSync,
+  db: DatabaseLike,
   sseHub: SseHub,
   resourceId: string,
   available: number,
@@ -548,7 +548,7 @@ export function updateResourceAvailability(
   return updated;
 }
 
-export function listAlerts(db: DatabaseSync): EmergencyAlert[] {
+export function listAlerts(db: DatabaseLike): EmergencyAlert[] {
   const rows = db
     .prepare('SELECT * FROM emergency_alerts ORDER BY acknowledged ASC, created_at DESC, rowid ASC')
     .all() as unknown as AlertRow[];
@@ -556,7 +556,7 @@ export function listAlerts(db: DatabaseSync): EmergencyAlert[] {
 }
 
 export function acknowledgeAlert(
-  db: DatabaseSync,
+  db: DatabaseLike,
   sseHub: SseHub,
   alertId: string,
   actor = 'Charge Clinician'
@@ -591,7 +591,7 @@ export function acknowledgeAlert(
 }
 
 export function createManualAlert(
-  db: DatabaseSync,
+  db: DatabaseLike,
   sseHub: SseHub,
   input: {
     severity: AlertSeverity;
@@ -650,7 +650,7 @@ export function createManualAlert(
   return alert;
 }
 
-export function listActivityLogs(db: DatabaseSync, limit = 25): ActivityLogEntry[] {
+export function listActivityLogs(db: DatabaseLike, limit = 25): ActivityLogEntry[] {
   const boundedLimit = Math.max(1, Math.min(100, limit));
   const rows = db
     .prepare('SELECT * FROM activity_logs ORDER BY created_at DESC, rowid DESC LIMIT ?')
@@ -658,7 +658,7 @@ export function listActivityLogs(db: DatabaseSync, limit = 25): ActivityLogEntry
   return rows.map(mapActivityRow);
 }
 
-export function getDashboardSummary(db: DatabaseSync): DashboardSummary {
+export function getDashboardSummary(db: DatabaseLike): DashboardSummary {
   const patients = listPatients(db);
   const resources = listResources(db);
   const alertCountRow = db
@@ -699,7 +699,7 @@ export function getDashboardSummary(db: DatabaseSync): DashboardSummary {
   };
 }
 
-export function resetDemoData(db: DatabaseSync, sseHub: SseHub): DashboardSummary {
+export function resetDemoData(db: DatabaseLike, sseHub: SseHub): DashboardSummary {
   seedDatabase(db, { force: true });
   const summary = getDashboardSummary(db);
   sseHub.broadcast('demo_reset', { timestamp: new Date().toISOString() });
@@ -755,7 +755,7 @@ const SURGE_SCENARIOS: RegisterPatientInput[] = [
 ];
 
 export function simulateSurge(
-  db: DatabaseSync,
+  db: DatabaseLike,
   sseHub: SseHub
 ): {
   addedPatients: TriagePatient[];

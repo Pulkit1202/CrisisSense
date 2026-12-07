@@ -1,5 +1,5 @@
 import { Router } from 'express';
-import type { DatabaseSync } from 'node:sqlite';
+import type { DatabaseLike } from '../db/types.js';
 import { z } from 'zod';
 import {
   acknowledgeAlert,
@@ -21,7 +21,7 @@ const ackAlertSchema = z.object({
   actor: z.string().trim().min(2).max(80).optional()
 });
 
-export function createAlertsRouter(db: DatabaseSync, sseHub: SseHub): Router {
+export function createAlertsRouter(db: DatabaseLike, sseHub: SseHub): Router {
   const router = Router();
 
   router.get('/', (_req, res) => {

@@ -1,4 +1,4 @@
-import type { DatabaseSync } from 'node:sqlite';
+import type { DatabaseLike } from './db/types.js';
 import { createApp } from './app.js';
 import { loadEnv } from './config/env.js';
 
@@ -10,7 +10,7 @@ const server = app.listen(config.PORT, () => {
 });
 
 function shutdown() {
-  const db = app.locals.db as DatabaseSync | undefined;
+  const db = app.locals.db as DatabaseLike | undefined;
   server.close(() => {
     db?.close();
     process.exit(0);

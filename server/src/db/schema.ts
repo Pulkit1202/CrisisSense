@@ -1,6 +1,6 @@
-import type { DatabaseSync } from 'node:sqlite';
+import type { DatabaseLike } from './types.js';
 
-export function initializeSchema(db: DatabaseSync): void {
+export function initializeSchema(db: DatabaseLike): void {
   db.exec(`
     CREATE TABLE IF NOT EXISTS patients (
       id TEXT PRIMARY KEY,

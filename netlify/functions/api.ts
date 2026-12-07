@@ -6,14 +6,18 @@ type ServerlessHandler = ReturnType<typeof serverless>;
 let cachedHandler: ServerlessHandler | null = null;
 
 function normalizeApiPath(rawPath: string): string {
+  const trimmed = rawPath.trim();
   if (
-    rawPath === '/.netlify/functions/api' ||
-    rawPath.startsWith('/.netlify/functions/api/')
+    trimmed === '/.netlify/functions/api' ||
+    trimmed.startsWith('/.netlify/functions/api/')
   ) {
-    const suffix = rawPath.slice('/.netlify/functions/api'.length);
-    return `/api${suffix}`;
+    const suffix = trimmed.slice('/.netlify/functions/api'.length);
+    return suffix ? `/api${suffix}` : '/api';
   }
-  return rawPath;
+  if (trimmed === '/api' || trimmed.startsWith('/api/')) {
+    return trimmed;
+  }
+  return trimmed.startsWith('/') ? `/api${trimmed}` : `/api/${trimmed}`;
 }
 
 function getHandler(): ServerlessHandler {
@@ -31,14 +35,54 @@ export async function handler(
   event: Record<string, unknown>,
   context: Record<string, unknown>
 ): Promise<unknown> {
-  const normalizedEvent: Record<string, unknown> = { ...event };
+  try {
+    const normalizedEvent: Record<string, unknown> = { ...(event ?? {}) };
 
-  if (typeof normalizedEvent.path === 'string') {
-    normalizedEvent.path = normalizeApiPath(normalizedEvent.path);
-  }
-  if (typeof normalizedEvent.rawPath === 'string') {
-    normalizedEvent.rawPath = normalizeApiPath(normalizedEvent.rawPath);
-  }
+    if (typeof normalizedEvent.path === 'string') {
+      normalizedEvent.path = normalizeApiPath(normalizedEvent.path);
+    }
+    if (typeof normalizedEvent.rawPath === 'string') {
+      normalizedEvent.rawPath = normalizeApiPath(normalizedEvent.rawPath);
+    }
+    if (typeof normalizedEvent.requestPath === 'string') {
+      normalizedEvent.requestPath = normalizeApiPath(normalizedEvent.requestPath);
+    }
 
-  return getHandler()(normalizedEvent, context);
+    if (
+      typeof normalizedEvent.path !== 'string' &&
+      typeof normalizedEvent.rawPath !== 'string' &&
+      typeof normalizedEvent.rawUrl === 'string'
+    ) {
+      try {
+        const parsed = new URL(normalizedEvent.rawUrl);
+        normalizedEvent.path = normalizeApiPath(parsed.pathname);
+      } catch {
+        // Ignore malformed rawUrl and let serverless-http fall back safely.
+      }
+    }
+
+    return await getHandler()(normalizedEvent, context);
+  } catch (error) {
+    const message = error instanceof Error ? error.message : String(error);
+    const stack = error instanceof Error ? error.stack : undefined;
+    console.error('[CrisisSense Netlify Function Error]', {
+      message,
+      stack,
+      path: event?.path,
+      rawPath: event?.rawPath,
+      requestPath: event?.requestPath,
+      httpMethod: event?.httpMethod
+    });
+
+    return {
+      statusCode: 500,
+      headers: {
+        'content-type': 'application/json; charset=utf-8'
+      },
+      body: JSON.stringify({
+        error: 'CrisisSense API initialization or execution failed.',
+        message
+      })
+    };
+  }
 }

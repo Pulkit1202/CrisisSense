@@ -1,4 +1,4 @@
-import type { DatabaseSync } from 'node:sqlite';
+import type { DatabaseLike } from './types.js';
 import type {
   ActivityCategory,
   AlertSeverity,
@@ -400,7 +400,7 @@ const SEED_ACTIVITIES: SeedActivityRecord[] = [
   }
 ];
 
-export function seedDatabase(db: DatabaseSync, options: { force?: boolean } = {}): boolean {
+export function seedDatabase(db: DatabaseLike, options: { force?: boolean } = {}): boolean {
   const countRow = db.prepare('SELECT COUNT(*) AS count FROM patients').get() as {
     count: number;
   };
