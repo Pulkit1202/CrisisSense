@@ -20,6 +20,14 @@ export function CommandHeader({
   onResetDemo
 }: CommandHeaderProps) {
   const isLive = sseState === 'connected';
+  const isPolling = sseState === 'polling';
+  const isSynced = isLive || isPolling;
+  const syncLabel = isLive ? 'Live Sync' : isPolling ? 'Auto Sync' : 'Syncing';
+  const syncTitle = isLive
+    ? 'Live SSE stream connected'
+    : isPolling
+      ? 'Background polling active (4s)'
+      : 'Connecting live sync';
 
   return (
     <header className="sticky top-0 z-30 border-b border-[#E5E2DC] bg-[#FFFFFF]/95 backdrop-blur">
@@ -41,14 +49,14 @@ export function CommandHeader({
             <BrandLogo />
             <span
               className="inline-flex items-center gap-1.5 rounded-full border border-[#E5E2DC] bg-[#F7F6F2] px-2.5 py-1 text-[11px] font-medium text-[#5C6F75]"
-              title={isLive ? 'Live SSE stream connected' : 'Reconnecting SSE stream'}
+              title={syncTitle}
             >
               <span
                 className={`h-1.5 w-1.5 rounded-full ${
-                  isLive ? 'bg-[#0D7377]' : 'bg-[#B45309]'
+                  isSynced ? 'bg-[#0D7377]' : 'bg-[#B45309]'
                 }`}
               />
-              <span>{isLive ? 'Live Sync' : 'Syncing'}</span>
+              <span>{syncLabel}</span>
             </span>
           </div>
 

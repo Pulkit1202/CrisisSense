@@ -8,7 +8,7 @@ import type {
   TriagePatient
 } from '../types/dashboard';
 
-export type SseConnectionState = 'connecting' | 'connected' | 'reconnecting';
+export type SseConnectionState = 'connecting' | 'connected' | 'polling' | 'reconnecting';
 
 export interface CrisisDataState {
   summary: DashboardSummary | null;
@@ -63,6 +63,27 @@ export function useCrisisData(): CrisisDataState {
   }, [refreshAll]);
 
   useEffect(() => {
+    let closed = false;
+    let pollTimer: number | null = null;
+
+    const startPolling = () => {
+      if (closed || pollTimer !== null) return;
+      setSseState('polling');
+      pollTimer = window.setInterval(() => {
+        void refreshAll();
+      }, 4000);
+    };
+
+    if (typeof EventSource === 'undefined') {
+      startPolling();
+      return () => {
+        closed = true;
+        if (pollTimer !== null) {
+          window.clearInterval(pollTimer);
+        }
+      };
+    }
+
     const source = new EventSource('/api/events');
 
     const handleSyncEvent = () => {
@@ -70,6 +91,10 @@ export function useCrisisData(): CrisisDataState {
     };
 
     source.addEventListener('connected', () => {
+      if (pollTimer !== null) {
+        window.clearInterval(pollTimer);
+        pollTimer = null;
+      }
       setSseState('connected');
     });
 
@@ -80,11 +105,16 @@ export function useCrisisData(): CrisisDataState {
     source.addEventListener('demo_reset', handleSyncEvent);
 
     source.onerror = () => {
-      setSseState('reconnecting');
+      source.close();
+      startPolling();
     };
 
     return () => {
+      closed = true;
       source.close();
+      if (pollTimer !== null) {
+        window.clearInterval(pollTimer);
+      }
     };
   }, [refreshAll]);
 
