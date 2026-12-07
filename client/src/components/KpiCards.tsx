@@ -24,51 +24,57 @@ export function KpiCards({ patients, resources }: KpiCardsProps) {
       value: totalPatients,
       sublabel: `${inTreatmentCount} in treatment`,
       icon: Users,
-      iconColor: 'text-cyan-400'
+      accentClass: 'bg-[#0D7377]/10 text-[#0D7377]'
     },
     {
       label: 'Critical Cases',
       value: criticalCases,
       sublabel: 'ESI 1 & 2 priority',
       icon: ShieldAlert,
-      iconColor: 'text-rose-400'
+      accentClass: 'bg-[#C2412D]/10 text-[#C2412D]'
     },
     {
-      label: 'Waiting Patients',
+      label: 'Waiting',
       value: waitingPatients,
       sublabel: 'Awaiting bay or review',
       icon: Clock,
-      iconColor: 'text-amber-400'
+      accentClass: 'bg-[#B45309]/10 text-[#B45309]'
     },
     {
       label: 'Available Beds',
       value: availableBeds,
       sublabel: `Of ${totalBeds} ED, ICU & Trauma`,
       icon: BedDouble,
-      iconColor: 'text-emerald-400'
+      accentClass: 'bg-[#0D7377]/10 text-[#0D7377]'
     }
   ];
 
   return (
     <section
       aria-label="Key Performance Indicators"
-      className="grid grid-cols-2 xl:grid-cols-4 gap-3.5"
+      className="grid grid-cols-2 xl:grid-cols-4 gap-4"
     >
       {cards.map((card) => {
         const Icon = card.icon;
         return (
           <article
             key={card.label}
-            className="rounded-xl border border-slate-800/80 bg-[#0f1623] px-4 py-3.5 flex items-center justify-between gap-3"
+            className="rounded-2xl border border-[#E5E2DC] bg-[#FFFFFF] px-5 py-4 shadow-[0_1px_2px_rgba(15,41,46,0.03)] flex items-start justify-between gap-3"
           >
             <div>
-              <p className="text-xs font-medium text-slate-400">{card.label}</p>
-              <p className="mt-1 text-2xl sm:text-3xl font-bold tracking-tight text-white tabular-nums font-mono">
+              <p className="font-display text-xs font-medium text-[#5C6F75]">
+                {card.label}
+              </p>
+              <p className="mt-2 text-3xl font-semibold tracking-tight text-[#0F292E] tabular-nums font-mono leading-none">
                 {card.value}
               </p>
-              <p className="mt-0.5 text-[11px] text-slate-500">{card.sublabel}</p>
+              <p className="mt-2 text-xs text-[#5C6F75]">{card.sublabel}</p>
             </div>
-            <Icon className={`h-5 w-5 shrink-0 ${card.iconColor}`} />
+            <div
+              className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl ${card.accentClass}`}
+            >
+              <Icon className="h-4 w-4" />
+            </div>
           </article>
         );
       })}

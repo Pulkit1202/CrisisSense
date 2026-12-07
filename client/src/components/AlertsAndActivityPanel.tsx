@@ -55,17 +55,17 @@ export function AlertsAndActivityPanel({
   return (
     <section
       aria-label="Emergency Alerts and Recent Activity"
-      className="rounded-xl border border-slate-800/80 bg-[#0f1623] overflow-hidden"
+      className="rounded-2xl border border-[#E5E2DC] bg-[#FFFFFF] shadow-[0_1px_2px_rgba(15,41,46,0.03)] overflow-hidden"
     >
-      <div className="px-5 py-3.5 border-b border-slate-800/80 flex items-center justify-between gap-2">
-        <div className="flex items-center gap-1 rounded-lg bg-slate-950 p-1 border border-slate-800/80">
+      <div className="px-5 py-3.5 border-b border-[#E5E2DC] flex items-center justify-between gap-2">
+        <div className="flex items-center gap-1 rounded-lg bg-[#F7F6F2] p-1 border border-[#E5E2DC]">
           <button
             type="button"
             onClick={() => setTab('alerts')}
             className={`rounded-md px-2.5 py-1 text-xs font-medium transition-colors ${
               tab === 'alerts'
-                ? 'bg-slate-800 text-white'
-                : 'text-slate-400 hover:text-slate-200'
+                ? 'bg-[#FFFFFF] text-[#0F292E] shadow-sm'
+                : 'text-[#5C6F75] hover:text-[#0F292E]'
             }`}
           >
             Alerts {unackCount > 0 ? `(${unackCount})` : ''}
@@ -75,8 +75,8 @@ export function AlertsAndActivityPanel({
             onClick={() => setTab('activity')}
             className={`rounded-md px-2.5 py-1 text-xs font-medium transition-colors ${
               tab === 'activity'
-                ? 'bg-slate-800 text-white'
-                : 'text-slate-400 hover:text-slate-200'
+                ? 'bg-[#FFFFFF] text-[#0F292E] shadow-sm'
+                : 'text-[#5C6F75] hover:text-[#0F292E]'
             }`}
           >
             Activity
@@ -87,7 +87,7 @@ export function AlertsAndActivityPanel({
           <button
             type="button"
             onClick={() => setShowNewAlert((prev) => !prev)}
-            className="inline-flex items-center gap-1 text-xs font-medium text-cyan-300 hover:text-cyan-200"
+            className="inline-flex items-center gap-1 text-xs font-semibold text-[#0D7377] hover:text-[#0A5E61]"
           >
             <BellPlus className="h-3.5 w-3.5" />
             <span>{showNewAlert ? 'Close' : 'Issue Alert'}</span>
@@ -96,17 +96,17 @@ export function AlertsAndActivityPanel({
       </div>
 
       {tab === 'alerts' ? (
-        <div className="p-4 space-y-3">
+        <div className="p-5 space-y-3">
           {showNewAlert && (
             <form
               onSubmit={handleCreateAlert}
-              className="rounded-lg border border-slate-800 bg-slate-950/80 p-3 space-y-2.5"
+              className="rounded-xl border border-[#E5E2DC] bg-[#F7F6F2] p-3.5 space-y-2.5"
             >
               <div className="flex items-center gap-2">
                 <select
                   value={severity}
                   onChange={(e) => setSeverity(e.target.value as AlertSeverity)}
-                  className="rounded-md border border-slate-800 bg-slate-900 px-2 py-1.5 text-xs text-white focus:border-cyan-500 focus:outline-none"
+                  className="rounded-lg border border-[#E5E2DC] bg-[#FFFFFF] px-2.5 py-1.5 text-xs text-[#0F292E] focus:border-[#0D7377] focus:outline-none"
                 >
                   <option value="critical">Critical</option>
                   <option value="high">High</option>
@@ -120,7 +120,7 @@ export function AlertsAndActivityPanel({
                   value={title}
                   onChange={(e) => setTitle(e.target.value)}
                   placeholder="Alert title"
-                  className="flex-1 rounded-md border border-slate-800 bg-slate-900 px-2.5 py-1.5 text-xs text-white placeholder-slate-500 focus:border-cyan-500 focus:outline-none"
+                  className="flex-1 rounded-lg border border-[#E5E2DC] bg-[#FFFFFF] px-2.5 py-1.5 text-xs text-[#0F292E] placeholder-[#5C6F75]/75 focus:border-[#0D7377] focus:outline-none"
                 />
               </div>
               <input
@@ -131,13 +131,13 @@ export function AlertsAndActivityPanel({
                 value={message}
                 onChange={(e) => setMessage(e.target.value)}
                 placeholder="Concise message for clinical command"
-                className="w-full rounded-md border border-slate-800 bg-slate-900 px-2.5 py-1.5 text-xs text-white placeholder-slate-500 focus:border-cyan-500 focus:outline-none"
+                className="w-full rounded-lg border border-[#E5E2DC] bg-[#FFFFFF] px-2.5 py-1.5 text-xs text-[#0F292E] placeholder-[#5C6F75]/75 focus:border-[#0D7377] focus:outline-none"
               />
-              {error && <p className="text-[11px] text-rose-300">{error}</p>}
+              {error && <p className="text-[11px] text-[#C2412D]">{error}</p>}
               <button
                 type="submit"
                 disabled={submitting}
-                className="w-full rounded-md bg-cyan-500/20 border border-cyan-500/40 py-1.5 text-xs font-semibold text-cyan-200 hover:bg-cyan-500/30 disabled:opacity-50"
+                className="w-full rounded-lg bg-[#0D7377] py-1.5 text-xs font-semibold text-white hover:bg-[#0A5E61] disabled:opacity-50 transition-colors"
               >
                 {submitting ? 'Broadcasting...' : 'Broadcast Simulated Alert'}
               </button>
@@ -145,14 +145,14 @@ export function AlertsAndActivityPanel({
           )}
 
           {alerts.length === 0 ? (
-            <p className="text-xs text-slate-400">No simulated alerts recorded.</p>
+            <p className="text-xs text-[#5C6F75]">No simulated alerts recorded.</p>
           ) : (
-            <ul className="space-y-2.5 max-h-72 overflow-y-auto pr-1">
+            <ul className="space-y-3 max-h-72 overflow-y-auto pr-1">
               {alerts.map((alert) => (
                 <li
                   key={alert.id}
-                  className={`flex items-start justify-between gap-2.5 text-xs pb-2.5 border-b border-slate-800/60 last:border-b-0 last:pb-0 ${
-                    alert.acknowledged ? 'opacity-55' : ''
+                  className={`flex items-start justify-between gap-2.5 text-xs pb-3 border-b border-[#E5E2DC] last:border-b-0 last:pb-0 ${
+                    alert.acknowledged ? 'opacity-60' : ''
                   }`}
                 >
                   <div className="min-w-0 space-y-0.5">
@@ -160,34 +160,32 @@ export function AlertsAndActivityPanel({
                       <span
                         className={`h-1.5 w-1.5 rounded-full shrink-0 ${
                           alert.severity === 'critical'
-                            ? 'bg-rose-400'
-                            : alert.severity === 'high'
-                              ? 'bg-orange-400'
-                              : 'bg-amber-400'
+                            ? 'bg-[#C2412D]'
+                            : 'bg-[#B45309]'
                         }`}
                       />
-                      <span className="font-medium text-slate-100 truncate">
+                      <span className="font-medium text-[#0F292E] truncate">
                         {alert.title}
                       </span>
-                      <span className="font-mono text-[11px] text-slate-500 shrink-0">
+                      <span className="font-mono text-[11px] text-[#5C6F75] shrink-0">
                         {alert.timestamp}
                       </span>
                     </div>
-                    <p className="text-[11px] text-slate-400 leading-relaxed pl-3.5">
+                    <p className="text-[11px] text-[#5C6F75] leading-relaxed pl-3.5">
                       {alert.message}
                     </p>
                   </div>
 
                   {alert.acknowledged ? (
                     <CheckCircle2
-                      className="h-3.5 w-3.5 text-emerald-400 shrink-0 mt-0.5"
+                      className="h-3.5 w-3.5 text-[#0D7377] shrink-0 mt-0.5"
                       aria-label="Acknowledged"
                     />
                   ) : (
                     <button
                       type="button"
                       onClick={() => void onAcknowledge(alert.id)}
-                      className="shrink-0 rounded-md border border-slate-700 bg-slate-900 px-2 py-1 text-[11px] font-medium text-slate-200 hover:bg-slate-800"
+                      className="shrink-0 rounded-md border border-[#E5E2DC] bg-[#F7F6F2] px-2 py-1 text-[11px] font-medium text-[#0F292E] hover:bg-[#E5E2DC]/60 transition-colors"
                     >
                       Ack
                     </button>
@@ -198,19 +196,19 @@ export function AlertsAndActivityPanel({
           )}
         </div>
       ) : (
-        <ol className="p-4 space-y-2.5 max-h-80 overflow-y-auto">
+        <ol className="p-5 space-y-3 max-h-80 overflow-y-auto">
           {activityLog.map((entry) => (
             <li
               key={entry.id}
-              className="text-xs pb-2.5 border-b border-slate-800/60 last:border-b-0 last:pb-0"
+              className="text-xs pb-3 border-b border-[#E5E2DC] last:border-b-0 last:pb-0"
             >
               <div className="flex items-center justify-between gap-2">
-                <span className="font-medium text-slate-200">{entry.actor}</span>
-                <span className="font-mono text-[11px] text-slate-500">
+                <span className="font-medium text-[#0F292E]">{entry.actor}</span>
+                <span className="font-mono text-[11px] text-[#5C6F75]">
                   {entry.timestamp}
                 </span>
               </div>
-              <p className="text-[11px] text-slate-400 mt-0.5 leading-relaxed">
+              <p className="text-[11px] text-[#5C6F75] mt-0.5 leading-relaxed">
                 {entry.action}
               </p>
             </li>

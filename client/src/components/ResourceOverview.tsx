@@ -31,22 +31,24 @@ export function ResourceOverview({ resources, onMutated }: ResourceOverviewProps
   return (
     <section
       aria-label="Hospital Resources"
-      className="rounded-xl border border-slate-800/80 bg-[#0f1623] p-5 space-y-4"
+      className="rounded-2xl border border-[#E5E2DC] bg-[#FFFFFF] p-5 shadow-[0_1px_2px_rgba(15,41,46,0.03)] space-y-4"
     >
       <div>
-        <h2 className="text-sm font-semibold text-white">Hospital Resources</h2>
-        <p className="text-xs text-slate-400 mt-0.5">
+        <h2 className="font-display text-base font-semibold text-[#0F292E]">
+          Hospital Resources
+        </h2>
+        <p className="text-xs text-[#5C6F75] mt-0.5">
           Simulated unit capacity and staffing availability.
         </p>
       </div>
 
       {error && (
-        <div className="rounded-lg border border-rose-500/35 bg-rose-950/35 px-3 py-2 text-xs text-rose-200">
+        <div className="rounded-lg border border-[#C2412D]/30 bg-[#FEF2F0] px-3 py-2 text-xs text-[#C2412D]">
           {error}
         </div>
       )}
 
-      <div className="space-y-3.5">
+      <div className="space-y-4">
         {resources.map((resource) => {
           const used = resource.total - resource.available;
           const occupancyPct =
@@ -56,19 +58,21 @@ export function ResourceOverview({ resources, onMutated }: ResourceOverviewProps
           const busy = updatingId === resource.id;
 
           const barColor = isCritical
-            ? 'bg-rose-500'
+            ? 'bg-[#C2412D]'
             : isElevated
-              ? 'bg-amber-400'
-              : 'bg-cyan-400';
+              ? 'bg-[#B45309]'
+              : 'bg-[#0D7377]';
 
           return (
             <div key={resource.id} className="space-y-1.5">
               <div className="flex items-center justify-between gap-2">
                 <div className="min-w-0">
-                  <p className="text-xs font-medium text-slate-200 truncate">
+                  <p className="text-xs font-medium text-[#0F292E] truncate">
                     {resource.label}
                   </p>
-                  <p className="text-[11px] text-slate-500 truncate">{resource.detail}</p>
+                  <p className="text-[11px] text-[#5C6F75] truncate">
+                    {resource.detail}
+                  </p>
                 </div>
 
                 <div className="flex items-center gap-1.5 shrink-0">
@@ -77,14 +81,14 @@ export function ResourceOverview({ resources, onMutated }: ResourceOverviewProps
                     disabled={busy || resource.available <= 0}
                     onClick={() => void adjustAvailability(resource, -1)}
                     aria-label={`Decrease available ${resource.label}`}
-                    className="rounded-md border border-slate-800 bg-slate-900 p-1 text-slate-300 hover:bg-slate-800 disabled:opacity-35"
+                    className="rounded-md border border-[#E5E2DC] bg-[#F7F6F2] p-1 text-[#5C6F75] hover:bg-[#E5E2DC]/60 hover:text-[#0F292E] disabled:opacity-35 transition-colors"
                   >
                     <Minus className="h-3 w-3" />
                   </button>
 
                   <span
                     className={`min-w-[46px] text-center font-mono text-xs font-semibold tabular-nums ${
-                      isCritical ? 'text-rose-300' : 'text-slate-200'
+                      isCritical ? 'text-[#C2412D]' : 'text-[#0F292E]'
                     }`}
                   >
                     {resource.available}/{resource.total}
@@ -95,15 +99,18 @@ export function ResourceOverview({ resources, onMutated }: ResourceOverviewProps
                     disabled={busy || resource.available >= resource.total}
                     onClick={() => void adjustAvailability(resource, 1)}
                     aria-label={`Increase available ${resource.label}`}
-                    className="rounded-md border border-slate-800 bg-slate-900 p-1 text-slate-300 hover:bg-slate-800 disabled:opacity-35"
+                    className="rounded-md border border-[#E5E2DC] bg-[#F7F6F2] p-1 text-[#5C6F75] hover:bg-[#E5E2DC]/60 hover:text-[#0F292E] disabled:opacity-35 transition-colors"
                   >
                     <Plus className="h-3 w-3" />
                   </button>
                 </div>
               </div>
 
-              <div className="h-1.5 w-full rounded-full bg-slate-900 overflow-hidden">
-                <div className={`h-full ${barColor}`} style={{ width: `${occupancyPct}%` }} />
+              <div className="h-1.5 w-full rounded-full bg-[#F7F6F2] overflow-hidden">
+                <div
+                  className={`h-full rounded-full transition-all ${barColor}`}
+                  style={{ width: `${occupancyPct}%` }}
+                />
               </div>
             </div>
           );

@@ -84,7 +84,7 @@ export function App() {
   }
 
   return (
-    <div className="min-h-screen bg-[#090d16] text-slate-100 flex flex-col">
+    <div className="min-h-screen bg-[#F7F6F2] text-[#0F292E] flex flex-col">
       <CommandHeader
         sseState={sseState}
         resettingDemo={resettingDemo}
@@ -94,20 +94,20 @@ export function App() {
         onResetDemo={() => void handleResetDemo()}
       />
 
-      <main className="flex-1 px-4 sm:px-6 py-5 max-w-[1440px] w-full mx-auto space-y-5">
+      <main className="flex-1 px-4 sm:px-8 py-6 max-w-[1400px] w-full mx-auto space-y-6">
         {(error || actionError) && (
           <div
             role="alert"
-            className="rounded-xl border border-rose-500/35 bg-rose-950/35 px-4 py-3 flex flex-wrap items-center justify-between gap-3 text-xs text-rose-200"
+            className="rounded-xl border border-[#C2412D]/30 bg-[#FEF2F0] px-4 py-3 flex flex-wrap items-center justify-between gap-3 text-xs text-[#C2412D]"
           >
             <div className="flex items-center gap-2">
-              <AlertCircle className="h-4 w-4 text-rose-400 shrink-0" />
-              <span>{actionError ?? error}</span>
+              <AlertCircle className="h-4 w-4 shrink-0" />
+              <span className="font-medium">{actionError ?? error}</span>
             </div>
             <button
               type="button"
               onClick={() => void refreshAll()}
-              className="rounded-lg border border-rose-400/40 bg-rose-500/15 px-2.5 py-1 font-medium text-rose-100 hover:bg-rose-500/25"
+              className="rounded-lg border border-[#C2412D]/30 bg-[#FFFFFF] px-3 py-1 font-medium text-[#C2412D] hover:bg-[#FEF2F0]"
             >
               Retry Sync
             </button>
@@ -115,19 +115,19 @@ export function App() {
         )}
 
         {loading ? (
-          <div className="rounded-xl border border-slate-800/80 bg-[#0f1623] p-10 text-center text-sm text-slate-400">
+          <div className="rounded-2xl border border-[#E5E2DC] bg-[#FFFFFF] p-12 text-center text-sm text-[#5C6F75]">
             Synchronising live emergency command center...
           </div>
         ) : (
           <>
+            <KpiCards patients={patients} resources={resources} />
+
             <AlertBanner
               alerts={alerts}
               onAcknowledge={(id) => void handleAcknowledgeAlert(id)}
             />
 
-            <KpiCards patients={patients} resources={resources} />
-
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
               <div className="lg:col-span-8">
                 <TriageQueuePanel
                   patients={patients}
@@ -137,7 +137,7 @@ export function App() {
                 />
               </div>
 
-              <div className="lg:col-span-4 space-y-5">
+              <div className="lg:col-span-4 space-y-6">
                 <ResourceOverview resources={resources} onMutated={refreshAll} />
                 <AlertsAndActivityPanel
                   alerts={alerts}

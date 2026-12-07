@@ -46,30 +46,32 @@ export function TriageQueuePanel({
   return (
     <section
       aria-label="Prioritised Triage Queue"
-      className="rounded-xl border border-slate-800/80 bg-[#0f1623] overflow-hidden"
+      className="rounded-2xl border border-[#E5E2DC] bg-[#FFFFFF] shadow-[0_1px_2px_rgba(15,41,46,0.03)] overflow-hidden"
     >
-      <div className="px-5 py-4 border-b border-slate-800/80 space-y-3.5">
+      <div className="px-6 py-4 border-b border-[#E5E2DC] space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
-            <h2 className="text-sm font-semibold text-white">Prioritised Triage Queue</h2>
-            <p className="text-xs text-slate-400 mt-0.5">
-              Illustrative priority order — click any case to review rationale, assign a bay, or override.
+            <h2 className="font-display text-base font-semibold text-[#0F292E]">
+              Prioritised Triage Queue
+            </h2>
+            <p className="text-xs text-[#5C6F75] mt-0.5">
+              Select any case to inspect full vitals, bay assignment, overrides, or AI Copilot.
             </p>
           </div>
-          <span className="text-xs font-mono text-slate-400">
+          <span className="rounded-full border border-[#E5E2DC] bg-[#F7F6F2] px-2.5 py-1 text-xs font-mono text-[#5C6F75]">
             {filtered.length}/{patients.length} active
           </span>
         </div>
 
-        <div className="flex flex-wrap items-center justify-between gap-2.5">
+        <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex flex-wrap items-center gap-1.5">
             <button
               type="button"
               onClick={() => onSelectEsi('all')}
-              className={`rounded-lg border px-2.5 py-1 text-xs font-medium transition-colors ${
+              className={`rounded-full border px-3 py-1 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0D7377] focus-visible:ring-offset-2 ${
                 selectedEsi === 'all'
-                  ? 'border-cyan-500/45 bg-cyan-500/15 text-cyan-200'
-                  : 'border-slate-800 bg-slate-900/70 text-slate-400 hover:text-slate-200'
+                  ? 'border-[#0D7377] bg-[#0D7377] text-white'
+                  : 'border-[#E5E2DC] bg-[#F7F6F2] text-[#5C6F75] hover:text-[#0F292E]'
               }`}
             >
               All ({patients.length})
@@ -83,10 +85,10 @@ export function TriageQueuePanel({
                   key={tier}
                   type="button"
                   onClick={() => onSelectEsi(active ? 'all' : tier)}
-                  className={`rounded-lg border px-2.5 py-1 text-xs font-medium transition-colors ${
+                  className={`rounded-full border px-3 py-1 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0D7377] focus-visible:ring-offset-2 ${
                     active
-                      ? 'border-cyan-500/45 bg-cyan-500/15 text-cyan-200'
-                      : 'border-slate-800 bg-slate-900/70 text-slate-400 hover:text-slate-200'
+                      ? 'border-[#0D7377] bg-[#0D7377] text-white'
+                      : 'border-[#E5E2DC] bg-[#F7F6F2] text-[#5C6F75] hover:text-[#0F292E]'
                   }`}
                 >
                   {ESI_META[tier].shortLabel} ({count})
@@ -97,13 +99,13 @@ export function TriageQueuePanel({
 
           <div className="flex items-center gap-2 w-full sm:w-auto">
             <label className="relative flex-1 sm:w-52">
-              <Search className="h-3.5 w-3.5 text-slate-500 absolute left-2.5 top-2.5" />
+              <Search className="h-3.5 w-3.5 text-[#5C6F75] absolute left-3 top-2.5" />
               <input
                 type="text"
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
-                placeholder="Search SIM-ID, name..."
-                className="w-full rounded-lg border border-slate-800 bg-slate-950/90 pl-8 pr-2.5 py-1.5 text-xs text-white placeholder-slate-500 focus:border-cyan-500/60 focus:outline-none"
+                placeholder="Search name, SIM-ID..."
+                className="w-full rounded-lg border border-[#E5E2DC] bg-[#F7F6F2] pl-8 pr-3 py-1.5 text-xs text-[#0F292E] placeholder-[#5C6F75]/75 focus:bg-[#FFFFFF] focus:border-[#0D7377] focus:outline-none transition-colors"
               />
             </label>
 
@@ -111,9 +113,9 @@ export function TriageQueuePanel({
               value={sortMode}
               onChange={(e) => setSortMode(e.target.value as SortMode)}
               aria-label="Sort triage queue"
-              className="rounded-lg border border-slate-800 bg-slate-950/90 px-2.5 py-1.5 text-xs text-slate-200 focus:border-cyan-500/60 focus:outline-none"
+              className="rounded-lg border border-[#E5E2DC] bg-[#F7F6F2] px-2.5 py-1.5 text-xs font-medium text-[#0F292E] focus:bg-[#FFFFFF] focus:border-[#0D7377] focus:outline-none transition-colors"
             >
-              <option value="priority">Sort: Priority</option>
+              <option value="priority">Sort: Acuity Priority</option>
               <option value="wait">Sort: Wait Time</option>
               <option value="spo2">Sort: Lowest SpO2</option>
             </select>
@@ -122,81 +124,105 @@ export function TriageQueuePanel({
       </div>
 
       {filtered.length === 0 ? (
-        <div className="px-5 py-10 text-center text-sm text-slate-400">
+        <div className="px-6 py-12 text-center text-sm text-[#5C6F75]">
           No synthetic cases match the current filter.
         </div>
       ) : (
-        <div className="divide-y divide-slate-800/70">
-          {filtered.map((patient, index) => {
+        <div className="divide-y divide-[#E5E2DC]">
+          {filtered.map((patient) => {
             const esi = ESI_META[patient.esiLevel];
             const lowSpo2 = patient.vitals.spo2 < 92;
             const lowBp = patient.vitals.bpSystolic < 95;
             const highHr = patient.vitals.hr >= 115;
+            const isWaitingState =
+              patient.status === 'Waiting' || patient.status === 'Pending Bed';
+            const statusLabel = patient.assignedLocation ?? patient.status;
+            const statusPillClass = isWaitingState
+              ? 'border-[#B45309]/25 bg-[#FEF8EC] text-[#B45309]'
+              : patient.status === 'In Treatment'
+                ? 'border-[#0D7377]/25 bg-[#F4FAFA] text-[#0D7377]'
+                : 'border-[#E5E2DC] bg-[#F7F6F2] text-[#5C6F75]';
 
             return (
               <button
                 key={patient.id}
                 type="button"
                 onClick={() => onSelectPatient(patient)}
-                className="w-full text-left px-5 py-3.5 hover:bg-slate-800/30 transition-colors flex items-center justify-between gap-4 group"
+                className="w-full text-left px-6 py-4 hover:bg-[#F7F6F2]/75 transition-colors flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-5 group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#0D7377]"
               >
-                <div className="min-w-0 flex-1 space-y-1.5">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <span className="text-xs font-mono text-slate-500 w-5">
-                      #{index + 1}
-                    </span>
+                <div className="min-w-0 flex-1 space-y-1">
+                  <div className="flex flex-wrap items-center gap-2.5">
                     <span
-                      className={`inline-flex items-center rounded-md border px-2 py-0.5 text-[11px] font-semibold ${esi.badgeClass}`}
+                      className={`inline-flex items-center rounded-md border px-2 py-0.5 font-display text-[11px] font-semibold ${esi.badgeClass}`}
                     >
                       {esi.shortLabel}
                     </span>
-                    <span className="text-sm font-semibold text-white group-hover:text-cyan-200 transition-colors">
+                    <span className="font-display text-sm font-semibold text-[#0F292E] group-hover:text-[#0D7377] transition-colors">
                       {patient.name}
                     </span>
-                    <span className="text-xs font-mono text-slate-400">
-                      {patient.mrn}
-                    </span>
-                    <span className="text-xs text-slate-500">
-                      {patient.age}y {patient.sex} · {patient.arrivalMode}
-                    </span>
-                    <span
-                      className={`inline-flex items-center rounded-md px-2 py-0.5 text-[11px] font-medium ${
-                        patient.status === 'In Treatment'
-                          ? 'bg-emerald-500/10 text-emerald-300'
-                          : patient.status === 'Pending Bed'
-                            ? 'bg-rose-500/15 text-rose-300'
-                            : 'bg-slate-800/80 text-slate-300'
-                      }`}
-                    >
-                      {patient.assignedLocation
-                        ? `${patient.status} · ${patient.assignedLocation}`
-                        : patient.status}
-                    </span>
                   </div>
 
-                  <p className="text-xs sm:text-sm text-slate-300 truncate">
+                  <p className="text-sm text-[#5C6F75] truncate">
                     {patient.chiefComplaint}
                   </p>
-
-                  <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] font-mono text-slate-400">
-                    <span className={highHr ? 'text-orange-300 font-medium' : ''}>
-                      HR {patient.vitals.hr}
-                    </span>
-                    <span className={lowBp ? 'text-rose-300 font-medium' : ''}>
-                      BP {patient.vitals.bpSystolic}/{patient.vitals.bpDiastolic}
-                    </span>
-                    <span className={lowSpo2 ? 'text-rose-300 font-medium' : ''}>
-                      SpO2 {patient.vitals.spo2}%
-                    </span>
-                    <span>RR {patient.vitals.respRate}</span>
-                    <span>Wait {patient.waitMinutes}m</span>
-                    {patient.overrideReason && (
-                      <span className="font-sans text-amber-300">· Clinician override</span>
-                    )}
-                  </div>
                 </div>
 
-                <ChevronRight className="h-4 w-4 text-slate-600 group-hover:text-cyan-300 shrink-0 transition-colors" />
+                <div className="flex flex-wrap items-center justify-between sm:justify-end gap-4 shrink-0">
+                  <span
+                    className={`inline-flex items-center rounded-full border px-2.5 py-0.5 font-display text-[11px] font-medium ${statusPillClass}`}
+                  >
+                    {statusLabel}
+                  </span>
+
+                  <div className="flex items-center gap-4 text-xs font-mono tabular-nums">
+                    <div>
+                      <span className="text-[10px] uppercase text-[#5C6F75] mr-1">
+                        HR
+                      </span>
+                      <span
+                        className={
+                          highHr
+                            ? 'font-semibold text-[#B45309]'
+                            : 'font-medium text-[#0F292E]'
+                        }
+                      >
+                        {patient.vitals.hr}
+                      </span>
+                    </div>
+
+                    <div>
+                      <span className="text-[10px] uppercase text-[#5C6F75] mr-1">
+                        BP
+                      </span>
+                      <span
+                        className={
+                          lowBp
+                            ? 'font-semibold text-[#C2412D]'
+                            : 'font-medium text-[#0F292E]'
+                        }
+                      >
+                        {patient.vitals.bpSystolic}/{patient.vitals.bpDiastolic}
+                      </span>
+                    </div>
+
+                    <div>
+                      <span className="text-[10px] uppercase text-[#5C6F75] mr-1">
+                        SpO2
+                      </span>
+                      <span
+                        className={
+                          lowSpo2
+                            ? 'font-semibold text-[#C2412D]'
+                            : 'font-medium text-[#0F292E]'
+                        }
+                      >
+                        {patient.vitals.spo2}%
+                      </span>
+                    </div>
+                  </div>
+
+                  <ChevronRight className="h-4 w-4 text-[#5C6F75]/60 group-hover:text-[#0D7377] shrink-0 transition-colors" />
+                </div>
               </button>
             );
           })}
