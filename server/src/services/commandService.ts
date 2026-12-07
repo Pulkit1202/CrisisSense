@@ -705,3 +705,83 @@ export function resetDemoData(db: DatabaseSync, sseHub: SseHub): DashboardSummar
   sseHub.broadcast('demo_reset', { timestamp: new Date().toISOString() });
   return summary;
 }
+
+const SURGE_SCENARIOS: RegisterPatientInput[] = [
+  {
+    name: 'Carlos Vega (Sim)',
+    age: 48,
+    sex: 'M',
+    arrivalMode: 'Air Ambulance',
+    chiefComplaint: 'Transit collision polytrauma with chest wall contusion and dyspnea',
+    vitals: {
+      hr: 134,
+      bpSystolic: 84,
+      bpDiastolic: 52,
+      spo2: 86,
+      respRate: 29,
+      tempC: 36.5
+    }
+  },
+  {
+    name: 'Nadia Hassan (Sim)',
+    age: 39,
+    sex: 'F',
+    arrivalMode: 'Ambulance',
+    chiefComplaint: 'Smoke inhalation with acute hypoxia and stridor airway concern',
+    vitals: {
+      hr: 124,
+      bpSystolic: 108,
+      bpDiastolic: 68,
+      spo2: 88,
+      respRate: 28,
+      tempC: 37.2
+    }
+  },
+  {
+    name: 'Owen Gallagher (Sim)',
+    age: 63,
+    sex: 'M',
+    arrivalMode: 'Ambulance',
+    chiefComplaint: 'Acute crushing chest pain and diaphoresis en route from incident',
+    vitals: {
+      hr: 118,
+      bpSystolic: 98,
+      bpDiastolic: 62,
+      spo2: 92,
+      respRate: 24,
+      tempC: 36.9
+    }
+  }
+];
+
+export function simulateSurge(
+  db: DatabaseSync,
+  sseHub: SseHub
+): {
+  addedPatients: TriagePatient[];
+  createdAlerts: EmergencyAlert[];
+  summary: DashboardSummary;
+} {
+  const addedPatients: TriagePatient[] = [];
+  const createdAlerts: EmergencyAlert[] = [];
+
+  for (const scenario of SURGE_SCENARIOS) {
+    const result = registerPatient(db, sseHub, scenario);
+    addedPatients.push(result.patient);
+    if (result.createdAlert) {
+      createdAlerts.push(result.createdAlert);
+    }
+  }
+
+  const surgeAlert = createManualAlert(db, sseHub, {
+    severity: 'high',
+    title: 'Surge Capacity Alert — +3 Incoming Synthetic Arrivals',
+    message:
+      'Simulated mass-casualty surge injected 3 high-acuity synthetic cases. Review Trauma Bay & ICU capacity.',
+    actor: 'Surge Simulator (Demo)'
+  });
+  createdAlerts.push(surgeAlert);
+
+  const summary = getDashboardSummary(db);
+  return { addedPatients, createdAlerts, summary };
+}

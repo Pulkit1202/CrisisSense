@@ -124,7 +124,7 @@ export function CommandSidebar({
               {sseState === 'connected' ? 'Live' : 'Reconnecting'}
             </strong>
           </span>
-          <span>Phase 4</span>
+          <span>Phase 5</span>
         </div>
       </div>
     </div>

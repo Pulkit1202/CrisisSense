@@ -1,5 +1,6 @@
 import {
   Building2,
+  Flame,
   Menu,
   Radio,
   RotateCcw,
@@ -13,7 +14,9 @@ interface CommandHeaderProps {
   activeUnitLabel: string;
   sseState: SseConnectionState;
   resettingDemo: boolean;
+  simulatingSurge: boolean;
   onResetDemo: () => void;
+  onSimulateSurge: () => void;
 }
 
 export function CommandHeader({
@@ -21,7 +24,9 @@ export function CommandHeader({
   activeUnitLabel,
   sseState,
   resettingDemo,
-  onResetDemo
+  simulatingSurge,
+  onResetDemo,
+  onSimulateSurge
 }: CommandHeaderProps) {
   return (
     <header className="border-b border-slate-800 bg-slate-900/95">
@@ -81,7 +86,16 @@ export function CommandHeader({
           </div>
           <button
             type="button"
-            disabled={resettingDemo}
+            disabled={simulatingSurge || resettingDemo}
+            onClick={onSimulateSurge}
+            className="inline-flex items-center gap-1.5 rounded-md border border-orange-500/40 bg-orange-500/15 px-2.5 py-1.5 font-medium text-orange-200 hover:bg-orange-500/25 disabled:opacity-50"
+          >
+            <Flame className="h-3.5 w-3.5 text-orange-300" />
+            <span>{simulatingSurge ? 'Simulating...' : 'Simulate Surge'}</span>
+          </button>
+          <button
+            type="button"
+            disabled={resettingDemo || simulatingSurge}
             onClick={onResetDemo}
             className="inline-flex items-center gap-1.5 rounded-md border border-slate-700 bg-slate-950 px-2.5 py-1.5 text-slate-200 hover:bg-slate-800 disabled:opacity-50"
           >

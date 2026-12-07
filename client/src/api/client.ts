@@ -1,12 +1,14 @@
 import type {
   ActivityLogEntry,
   AssignResourceInput,
+  CopilotGuidance,
   CreateAlertInput,
   DashboardSummary,
   EmergencyAlert,
   HospitalResource,
   OverrideTriageInput,
   RegisterPatientInput,
+  SimulateSurgeResult,
   TriagePatient
 } from '../types/dashboard';
 
@@ -123,6 +125,16 @@ export const api = {
   },
   resetDemo(): Promise<{ status: string; summary: DashboardSummary }> {
     return requestJson('/api/demo/reset', {
+      method: 'POST'
+    });
+  },
+  simulateSurge(): Promise<SimulateSurgeResult> {
+    return requestJson('/api/demo/surge', {
+      method: 'POST'
+    });
+  },
+  getPatientCopilot(patientId: string): Promise<{ guidance: CopilotGuidance }> {
+    return requestJson(`/api/patients/${encodeURIComponent(patientId)}/copilot`, {
       method: 'POST'
     });
   }

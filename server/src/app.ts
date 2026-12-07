@@ -11,6 +11,7 @@ import { createEventsRouter } from './routes/events.js';
 import { createPatientsRouter } from './routes/patients.js';
 import { createResourcesRouter } from './routes/resources.js';
 import { ValidationError } from './routes/validation.js';
+import type { FetchLike } from './services/aiCopilot.js';
 import { ConflictError, NotFoundError } from './services/commandService.js';
 import { SseHub } from './services/sseHub.js';
 
@@ -18,6 +19,7 @@ export interface CreateAppOptions {
   db?: DatabaseSync;
   sseHub?: SseHub;
   skipSeed?: boolean;
+  fetchFn?: FetchLike;
 }
 
 export function createApp(
@@ -46,18 +48,24 @@ export function createApp(
 
   app.get('/api/health', (_req, res) => {
     const ping = db.prepare('SELECT 1 AS ok').get() as { ok: number };
+    const aiMode =
+      config.AI_PROVIDER !== 'none' && config.AI_API_KEY.trim().length > 0
+        ? config.AI_PROVIDER
+        : 'deterministic-fallback';
+
     res.json({
       status: 'ok',
       service: 'crisissense-api',
-      phase: 3,
+      phase: 5,
       db: ping.ok === 1 ? 'connected' : 'unavailable',
+      aiMode,
       sseClients: sseHub.clientCount(),
       disclaimer: 'Simulated Triage Data — Not for Clinical Use. Advisory decision support only.',
       timestamp: new Date().toISOString()
     });
   });
 
-  app.use('/api/patients', createPatientsRouter(db, sseHub));
+  app.use('/api/patients', createPatientsRouter(db, sseHub, config, options.fetchFn));
   app.use('/api/resources', createResourcesRouter(db, sseHub));
   app.use('/api/alerts', createAlertsRouter(db, sseHub));
   app.use('/api/events', createEventsRouter(sseHub));

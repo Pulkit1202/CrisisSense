@@ -24,12 +24,14 @@ test('GET /api/health returns Phase 3 database-connected health status', async (
       service: string;
       phase: number;
       db: string;
+      aiMode: string;
       disclaimer: string;
     };
     assert.equal(payload.status, 'ok');
     assert.equal(payload.service, 'crisissense-api');
-    assert.equal(payload.phase, 3);
+    assert.equal(payload.phase, 5);
     assert.equal(payload.db, 'connected');
+    assert.equal(payload.aiMode, 'deterministic-fallback');
     assert.match(payload.disclaimer, /Simulated Triage Data/i);
   } finally {
     db.close();

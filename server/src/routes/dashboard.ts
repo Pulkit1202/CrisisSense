@@ -4,7 +4,8 @@ import { z } from 'zod';
 import {
   getDashboardSummary,
   listActivityLogs,
-  resetDemoData
+  resetDemoData,
+  simulateSurge
 } from '../services/commandService.js';
 import type { SseHub } from '../services/sseHub.js';
 import { parseWithSchema } from './validation.js';
@@ -30,6 +31,11 @@ export function createDashboardRouter(db: DatabaseSync, sseHub: SseHub): Router 
   router.post('/demo/reset', (_req, res) => {
     const summary = resetDemoData(db, sseHub);
     res.json({ status: 'reset', summary });
+  });
+
+  router.post('/demo/surge', (_req, res) => {
+    const result = simulateSurge(db, sseHub);
+    res.status(201).json({ status: 'surge_simulated', ...result });
   });
 
   return router;

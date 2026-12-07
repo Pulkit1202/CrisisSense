@@ -24,6 +24,7 @@ export function App() {
   const [selectedPatientId, setSelectedPatientId] = useState<string | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
   const [resettingDemo, setResettingDemo] = useState(false);
+  const [simulatingSurge, setSimulatingSurge] = useState(false);
 
   const {
     patients,
@@ -73,6 +74,21 @@ export function App() {
     }
   }
 
+  async function handleSimulateSurge() {
+    setSimulatingSurge(true);
+    setActionError(null);
+    try {
+      await api.simulateSurge();
+      await refreshAll();
+    } catch (err) {
+      setActionError(
+        err instanceof Error ? err.message : 'Failed to simulate emergency surge.'
+      );
+    } finally {
+      setSimulatingSurge(false);
+    }
+  }
+
   return (
     <div className="min-h-screen bg-slate-950 text-slate-100 flex">
       <CommandSidebar
@@ -90,7 +106,9 @@ export function App() {
           activeUnitLabel="Metro General ED · Sector A"
           sseState={sseState}
           resettingDemo={resettingDemo}
+          simulatingSurge={simulatingSurge}
           onResetDemo={handleResetDemo}
+          onSimulateSurge={handleSimulateSurge}
         />
 
         <main className="flex-1 p-4 sm:p-6 space-y-5 max-w-[1600px] w-full mx-auto">

@@ -1,6 +1,8 @@
 import { Router } from 'express';
 import type { DatabaseSync } from 'node:sqlite';
 import { z } from 'zod';
+import type { EnvConfig } from '../config/env.js';
+import { type FetchLike, generateCopilotGuidance } from '../services/aiCopilot.js';
 import {
   assignResourceToPatient,
   getPatientById,
@@ -48,7 +50,12 @@ const assignResourceSchema = z.object({
   locationLabel: z.string().trim().min(2).max(80).optional()
 });
 
-export function createPatientsRouter(db: DatabaseSync, sseHub: SseHub): Router {
+export function createPatientsRouter(
+  db: DatabaseSync,
+  sseHub: SseHub,
+  config: EnvConfig,
+  fetchFn?: FetchLike
+): Router {
   const router = Router();
 
   router.get('/', (req, res) => {
@@ -66,6 +73,16 @@ export function createPatientsRouter(db: DatabaseSync, sseHub: SseHub): Router {
     const input = parseWithSchema(registerPatientSchema, req.body);
     const result = registerPatient(db, sseHub, input);
     res.status(201).json(result);
+  });
+
+  router.post('/:id/copilot', async (req, res, next) => {
+    try {
+      const patient = getPatientById(db, req.params.id);
+      const guidance = await generateCopilotGuidance(patient, config, fetchFn);
+      res.json({ guidance });
+    } catch (err) {
+      next(err);
+    }
   });
 
   router.patch('/:id/triage', (req, res) => {

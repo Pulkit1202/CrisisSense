@@ -120,3 +120,28 @@ export interface CreateAlertInput {
   relatedMrn?: string;
   actor?: string;
 }
+
+export type CopilotMode = 'llm-assisted' | 'deterministic-fallback';
+
+export interface CopilotGuidance {
+  patientId: string;
+  mrn: string;
+  mode: CopilotMode;
+  providerLabel: string;
+  summary: string;
+  redFlags: string[];
+  advisoryRecommendations: string[];
+  prioritisationExplanation: string;
+  advisoryEsiSuggestion: EsiLevel;
+  safetyFloorPreserved: boolean;
+  clinicallyValidated: false;
+  disclaimer: string;
+  fallbackReason?: string;
+}
+
+export interface SimulateSurgeResult {
+  status: string;
+  addedPatients: TriagePatient[];
+  createdAlerts: EmergencyAlert[];
+  summary: DashboardSummary;
+}
