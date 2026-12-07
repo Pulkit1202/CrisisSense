@@ -1,11 +1,12 @@
 import { Ambulance, Info, Plane, Stethoscope, UserRound } from 'lucide-react';
-import { ESI_META } from '../data/mockCommandData';
+import { ESI_META } from '../constants/esi';
 import type { ArrivalMode, EsiLevel, TriagePatient } from '../types/dashboard';
 
 interface TriageQueuePreviewProps {
   patients: TriagePatient[];
   selectedEsi: EsiLevel | 'all';
   onClearFilter: () => void;
+  onSelectPatient?: (patient: TriagePatient) => void;
 }
 
 function ArrivalBadge({ mode }: { mode: ArrivalMode }) {
@@ -29,7 +30,8 @@ function ArrivalBadge({ mode }: { mode: ArrivalMode }) {
 export function TriageQueuePreview({
   patients,
   selectedEsi,
-  onClearFilter
+  onClearFilter,
+  onSelectPatient
 }: TriageQueuePreviewProps) {
   const sorted = [...patients]
     .filter((patient) => (selectedEsi === 'all' ? true : patient.esiLevel === selectedEsi))
@@ -171,6 +173,16 @@ export function TriageQueuePreview({
                         {patient.priorityScore}/100
                       </span>
                     </div>
+
+                    {onSelectPatient && (
+                      <button
+                        type="button"
+                        onClick={() => onSelectPatient(patient)}
+                        className="rounded-md border border-cyan-500/35 bg-cyan-500/10 px-2.5 py-1.5 text-xs font-medium text-cyan-200 hover:bg-cyan-500/20"
+                      >
+                        Review / Assign Bay
+                      </button>
+                    )}
                   </div>
                 </div>
               </article>

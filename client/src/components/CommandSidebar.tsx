@@ -8,12 +8,14 @@ import {
   ShieldCheck,
   X
 } from 'lucide-react';
+import type { SseConnectionState } from '../hooks/useCrisisData';
 import type { NavSectionId } from '../types/dashboard';
 
 interface CommandSidebarProps {
   activeSection: NavSectionId;
   onSelectSection: (section: NavSectionId) => void;
   unacknowledgedCount: number;
+  sseState: SseConnectionState;
   mobileOpen: boolean;
   onCloseMobile: () => void;
 }
@@ -21,22 +23,22 @@ interface CommandSidebarProps {
 interface NavItem {
   id: NavSectionId;
   label: string;
-  phaseNote?: string;
   icon: typeof LayoutDashboard;
 }
 
 const NAV_ITEMS: NavItem[] = [
   { id: 'dashboard', label: 'Command Dashboard', icon: LayoutDashboard },
-  { id: 'intake', label: 'Patient Intake', phaseNote: 'Phase 3', icon: ClipboardPlus },
-  { id: 'queue', label: 'Triage Queue', phaseNote: 'Phase 4', icon: ListOrdered },
-  { id: 'resources', label: 'Hospital Resources', phaseNote: 'Phase 5', icon: BedDouble },
-  { id: 'alerts', label: 'Emergency Alerts', phaseNote: 'Phase 6', icon: BellRing }
+  { id: 'intake', label: 'Patient Intake', icon: ClipboardPlus },
+  { id: 'queue', label: 'Triage Queue', icon: ListOrdered },
+  { id: 'resources', label: 'Hospital Resources', icon: BedDouble },
+  { id: 'alerts', label: 'Emergency Alerts', icon: BellRing }
 ];
 
 export function CommandSidebar({
   activeSection,
   onSelectSection,
   unacknowledgedCount,
+  sseState,
   mobileOpen,
   onCloseMobile
 }: CommandSidebarProps) {
@@ -93,10 +95,6 @@ export function CommandSidebar({
                   <span className="inline-flex items-center justify-center rounded-full bg-red-500/20 border border-red-500/40 px-2 py-0.5 text-[11px] font-semibold text-red-200">
                     {unacknowledgedCount}
                   </span>
-                ) : item.phaseNote ? (
-                  <span className="rounded bg-slate-800 px-1.5 py-0.5 text-[10px] font-medium text-slate-400">
-                    {item.phaseNote}
-                  </span>
                 ) : null}
               </button>
             );
@@ -111,13 +109,22 @@ export function CommandSidebar({
             <span>Clinician-in-the-Loop</span>
           </div>
           <p className="mt-1 text-[11px] leading-relaxed text-slate-400">
-            Priority rationales are advisory indicators only. Final triage acuity requires human clinical sign-off.
+            Priority rationales are illustrative indicators only. Final triage acuity requires human clinical sign-off.
           </p>
         </div>
 
-        <div className="flex items-center justify-between text-[11px] text-slate-500 px-1">
-          <span>Mode: Mock Simulation</span>
-          <span>Phase 2</span>
+        <div className="flex items-center justify-between text-[11px] text-slate-400 px-1">
+          <span>
+            SSE:{' '}
+            <strong
+              className={
+                sseState === 'connected' ? 'text-emerald-300' : 'text-amber-300'
+              }
+            >
+              {sseState === 'connected' ? 'Live' : 'Reconnecting'}
+            </strong>
+          </span>
+          <span>Phase 4</span>
         </div>
       </div>
     </div>

@@ -2,7 +2,7 @@ export type EsiLevel = 1 | 2 | 3 | 4 | 5;
 
 export type ArrivalMode = 'Ambulance' | 'Walk-in' | 'Air Ambulance' | 'Transfer';
 
-export type PatientStatus = 'Waiting' | 'In Treatment' | 'Pending Bed';
+export type PatientStatus = 'Waiting' | 'In Treatment' | 'Pending Bed' | 'Discharged';
 
 export type AlertSeverity = 'critical' | 'high' | 'warning';
 
@@ -43,7 +43,10 @@ export interface TriagePatient {
   status: PatientStatus;
   vitals: VitalSigns;
   priorityRationale: string;
-  assignedLocation?: string;
+  overrideReason?: string | null;
+  assignedLocation?: string | null;
+  createdAt?: string;
+  updatedAt?: string;
 }
 
 export interface EmergencyAlert {
@@ -53,7 +56,8 @@ export interface EmergencyAlert {
   message: string;
   timestamp: string;
   acknowledged: boolean;
-  relatedMrn?: string;
+  relatedMrn?: string | null;
+  createdAt?: string;
 }
 
 export interface HospitalResource {
@@ -64,6 +68,7 @@ export interface HospitalResource {
   total: number;
   unitLabel: string;
   detail: string;
+  updatedAt?: string;
 }
 
 export interface ActivityLogEntry {
@@ -72,4 +77,46 @@ export interface ActivityLogEntry {
   actor: string;
   action: string;
   category: 'triage' | 'alert' | 'resource' | 'intake';
+  createdAt?: string;
+}
+
+export interface DashboardSummary {
+  totalPatients: number;
+  criticalCases: number;
+  waitingPatients: number;
+  inTreatmentPatients: number;
+  availableBeds: number;
+  totalBeds: number;
+  unacknowledgedAlerts: number;
+  acuityBreakdown: Record<EsiLevel, number>;
+  disclaimer: string;
+}
+
+export interface RegisterPatientInput {
+  name: string;
+  age: number;
+  sex: 'F' | 'M' | 'X';
+  arrivalMode: ArrivalMode;
+  chiefComplaint: string;
+  vitals: VitalSigns;
+}
+
+export interface OverrideTriageInput {
+  esiLevel?: EsiLevel;
+  status?: PatientStatus;
+  overrideReason: string;
+  actor?: string;
+}
+
+export interface AssignResourceInput {
+  resourceId: string;
+  locationLabel?: string;
+}
+
+export interface CreateAlertInput {
+  severity: AlertSeverity;
+  title: string;
+  message: string;
+  relatedMrn?: string;
+  actor?: string;
 }

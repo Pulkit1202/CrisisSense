@@ -1,4 +1,4 @@
-import { ESI_META } from '../data/mockCommandData';
+import { ESI_META } from '../constants/esi';
 import type { EsiLevel, TriagePatient } from '../types/dashboard';
 
 interface AcuityDistributionProps {
