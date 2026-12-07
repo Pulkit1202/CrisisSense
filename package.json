@@ -17,5 +17,8 @@
   },
   "overrides": {
     "rollup": "npm:@rollup/wasm-node@4.69.3"
+  },
+  "engines": {
+    "node": ">=24.0.0"
   }
 }

@@ -1,4 +1,7 @@
+import fs from 'node:fs';
+import path from 'node:path';
 import type { DatabaseSync } from 'node:sqlite';
+import { fileURLToPath } from 'node:url';
 import cors from 'cors';
 import express, { type Express, type NextFunction, type Request, type Response } from 'express';
 import { type EnvConfig, loadEnv } from './config/env.js';
@@ -70,6 +73,25 @@ export function createApp(
   app.use('/api/alerts', createAlertsRouter(db, sseHub));
   app.use('/api/events', createEventsRouter(sseHub));
   app.use('/api', createDashboardRouter(db, sseHub));
+
+  if (process.env.NODE_ENV === 'production') {
+    const clientDistDir = path.resolve(
+      path.dirname(fileURLToPath(import.meta.url)),
+      '../../client/dist'
+    );
+    const clientIndexPath = path.join(clientDistDir, 'index.html');
+
+    if (fs.existsSync(clientDistDir) && fs.existsSync(clientIndexPath)) {
+      app.use(express.static(clientDistDir));
+      app.use((req, res, next) => {
+        if (req.method !== 'GET' || req.path === '/api' || req.path.startsWith('/api/')) {
+          next();
+          return;
+        }
+        res.sendFile(clientIndexPath);
+      });
+    }
+  }
 
   app.use((_req, res) => {
     res.status(404).json({ error: 'Endpoint not found.' });
